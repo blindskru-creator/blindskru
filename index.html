@@ -1,0 +1,3090 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>การแปลอักษรเบรลล์เบื้องต้น | Basic Braille Translator &amp; Learning Studio</title>
+  <meta name="description" content="เว็บไซต์เรียนรู้และแปลอักษรเบรลล์เบื้องต้น ทั้งภาษาไทย ภาษาอังกฤษ และตัวเลข พร้อมแผนผัง 6 จุดแบบโต้ตอบ ตารางอ้างอิงมาตรฐาน และแบบทดสอบฝึกทักษะ" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=Noto+Sans+Thai:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #faf8f3;
+      --bg-soft: #f2ede2;
+      --surface: #ffffff;
+      --surface-elevated: #fffdf9;
+      --ink: #1a2332;
+      --ink-muted: #526074;
+      --border: #e3dccd;
+      --border-strong: #c8bea9;
+      --primary: #1e408a;
+      --primary-hover: #17336e;
+      --primary-soft: #e9effc;
+      --accent: #d97706;
+      --accent-bright: #f59e0b;
+      --accent-soft: #fef3c7;
+      --success: #15803d;
+      --success-soft: #dcfce7;
+      --danger: #b91c1c;
+      --danger-soft: #fee2e2;
+      --dot-off: #e6dfd1;
+      --dot-off-border: #cbc2ae;
+      --dot-on: #1e408a;
+      --dot-on-accent: #d97706;
+      --shadow-sm: 0 2px 8px rgba(26, 35, 50, 0.05);
+      --shadow-md: 0 10px 28px rgba(26, 35, 50, 0.08);
+      --radius-sm: 10px;
+      --radius-md: 16px;
+      --radius-lg: 22px;
+      --font-scale: 1;
+    }
+
+    html.high-contrast {
+      --bg: #0c111b;
+      --bg-soft: #141c2b;
+      --surface: #182235;
+      --surface-elevated: #1e2a40;
+      --ink: #f8fafc;
+      --ink-muted: #cbd5e1;
+      --border: #334155;
+      --border-strong: #475569;
+      --primary: #fbbf24;
+      --primary-hover: #fcd34d;
+      --primary-soft: rgba(251, 191, 36, 0.16);
+      --accent: #38bdf8;
+      --accent-bright: #7dd3fc;
+      --accent-soft: rgba(56, 189, 248, 0.16);
+      --success: #4ade80;
+      --success-soft: rgba(74, 222, 128, 0.16);
+      --danger: #f87171;
+      --danger-soft: rgba(248, 113, 113, 0.16);
+      --dot-off: #273449;
+      --dot-off-border: #475569;
+      --dot-on: #fbbf24;
+      --dot-on-accent: #38bdf8;
+      --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.35);
+      --shadow-md: 0 12px 32px rgba(0, 0, 0, 0.45);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      font-size: calc(16px * var(--font-scale));
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Noto Sans Thai', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background-color: var(--bg);
+      color: var(--ink);
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+      background-image: radial-gradient(var(--border) 1px, transparent 1px);
+      background-size: 28px 28px;
+    }
+
+    a {
+      color: var(--primary);
+      text-decoration: none;
+    }
+
+    a:hover {
+      text-decoration: underline;
+    }
+
+    button, input, textarea, select {
+      font-family: inherit;
+    }
+
+    :focus-visible {
+      outline: 3px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .skip-link {
+      position: absolute;
+      left: -9999px;
+      top: 0;
+      background: var(--primary);
+      color: #fff;
+      padding: 0.75rem 1.25rem;
+      z-index: 1000;
+      font-weight: 600;
+      border-radius: 0 0 var(--radius-sm) 0;
+    }
+
+    .skip-link:focus {
+      left: 0;
+    }
+
+    /* Header & Navbar */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: color-mix(in srgb, var(--surface) 92%, transparent);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .header-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0.75rem 1.25rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      font-weight: 800;
+      font-size: 1.1rem;
+      color: var(--ink);
+      text-decoration: none;
+    }
+
+    .brand:hover {
+      text-decoration: none;
+    }
+
+    .brand-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 11px;
+      background: var(--primary);
+      display: grid;
+      grid-template-columns: repeat(2, 7px);
+      grid-template-rows: repeat(3, 7px);
+      gap: 4px;
+      place-content: center;
+      box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.2);
+    }
+
+    .brand-icon span {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.25);
+    }
+
+    .brand-icon span.lit {
+      background: #ffffff;
+      box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.3);
+    }
+
+    html.high-contrast .brand-icon {
+      background: var(--primary);
+    }
+
+    html.high-contrast .brand-icon span {
+      background: rgba(12, 17, 27, 0.25);
+    }
+
+    html.high-contrast .brand-icon span.lit {
+      background: #0c111b;
+    }
+
+    .brand-sub {
+      display: block;
+      font-size: 0.75rem;
+      font-weight: 500;
+      color: var(--ink-muted);
+      line-height: 1.1;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+      flex-wrap: wrap;
+    }
+
+    .nav-links a {
+      padding: 0.45rem 0.8rem;
+      border-radius: 999px;
+      color: var(--ink-muted);
+      font-weight: 600;
+      font-size: 0.92rem;
+      transition: background 0.18s, color 0.18s;
+    }
+
+    .nav-links a:hover {
+      background: var(--primary-soft);
+      color: var(--primary);
+      text-decoration: none;
+    }
+
+    .a11y-tools {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+    }
+
+    .tool-btn {
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--ink);
+      padding: 0.4rem 0.7rem;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      transition: all 0.18s;
+    }
+
+    .tool-btn:hover {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+
+    .tool-btn[aria-pressed="true"] {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    html.high-contrast .tool-btn[aria-pressed="true"] {
+      color: #0c111b;
+    }
+
+    /* Layout Container */
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 1.25rem;
+    }
+
+    section {
+      padding: 3.5rem 0;
+    }
+
+    .section-head {
+      margin-bottom: 1.75rem;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      font-size: 0.82rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      color: var(--primary);
+      background: var(--primary-soft);
+      padding: 0.3rem 0.85rem;
+      border-radius: 999px;
+      margin-bottom: 0.75rem;
+    }
+
+    .section-head h2 {
+      margin: 0 0 0.5rem;
+      font-size: clamp(1.55rem, 2.5vw, 2.1rem);
+      line-height: 1.28;
+      font-weight: 800;
+    }
+
+    .section-head p {
+      margin: 0;
+      color: var(--ink-muted);
+      max-width: 720px;
+    }
+
+    /* Hero Section */
+    .hero {
+      padding: 3rem 0 2.5rem;
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.18fr 0.82fr;
+      gap: 2rem;
+      align-items: center;
+    }
+
+    .hero-title {
+      font-size: clamp(2rem, 3.8vw, 3rem);
+      line-height: 1.2;
+      margin: 0 0 1rem;
+      font-weight: 800;
+      letter-spacing: -0.015em;
+    }
+
+    .hero-title .highlight {
+      color: var(--primary);
+      position: relative;
+      display: inline-block;
+    }
+
+    .hero-desc {
+      font-size: 1.08rem;
+      color: var(--ink-muted);
+      margin: 0 0 1.5rem;
+      max-width: 600px;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.85rem;
+      margin-bottom: 1.75rem;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      padding: 0.78rem 1.35rem;
+      border-radius: var(--radius-sm);
+      font-weight: 700;
+      font-size: 0.98rem;
+      cursor: pointer;
+      border: 2px solid transparent;
+      transition: transform 0.15s, background 0.18s, border-color 0.18s, box-shadow 0.18s;
+      text-decoration: none;
+    }
+
+    .btn:active {
+      transform: translateY(1px);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #ffffff;
+      box-shadow: 0 6px 18px rgba(30, 64, 138, 0.22);
+    }
+
+    html.high-contrast .btn-primary {
+      color: #0c111b;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+      text-decoration: none;
+    }
+
+    .btn-outline {
+      background: var(--surface);
+      color: var(--ink);
+      border-color: var(--border-strong);
+    }
+
+    .btn-outline:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+      background: var(--primary-soft);
+      text-decoration: none;
+    }
+
+    .btn-sm {
+      padding: 0.48rem 0.9rem;
+      font-size: 0.88rem;
+    }
+
+    .hero-facts {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0.85rem;
+    }
+
+    .fact-pill {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0.8rem 0.95rem;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .fact-pill strong {
+      display: block;
+      font-size: 1.15rem;
+      color: var(--primary);
+    }
+
+    .fact-pill span {
+      font-size: 0.82rem;
+      color: var(--ink-muted);
+    }
+
+    /* Interactive Hero Card */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 1.5rem;
+      box-shadow: var(--shadow-md);
+    }
+
+    .explorer-card {
+      background: var(--surface-elevated);
+      position: relative;
+    }
+
+    .explorer-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+    }
+
+    .explorer-head h3 {
+      margin: 0;
+      font-size: 1.08rem;
+      font-weight: 700;
+    }
+
+    .explorer-body {
+      display: flex;
+      align-items: center;
+      gap: 1.5rem;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    /* Interactive 6-Dot Tactile Pad */
+    .dot-pad {
+      display: grid;
+      grid-template-columns: repeat(2, 58px);
+      grid-template-rows: repeat(3, 58px);
+      gap: 14px 20px;
+      padding: 1.2rem 1.4rem;
+      background: var(--bg-soft);
+      border: 2px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.06);
+    }
+
+    .dot-btn {
+      width: 58px;
+      height: 58px;
+      border-radius: 50%;
+      border: 2px solid var(--dot-off-border);
+      background: var(--dot-off);
+      color: var(--ink-muted);
+      font-weight: 800;
+      font-size: 1.05rem;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      transition: all 0.16s cubic-bezier(0.22, 1, 0.36, 1);
+      box-shadow: inset 0 3px 5px rgba(0, 0, 0, 0.08);
+    }
+
+    .dot-btn:hover {
+      transform: scale(1.06);
+      border-color: var(--primary);
+    }
+
+    .dot-btn.active {
+      background: radial-gradient(circle at 32% 30%, color-mix(in srgb, var(--dot-on) 72%, #fff), var(--dot-on));
+      border-color: var(--dot-on);
+      color: #ffffff;
+      transform: translateY(-2px) scale(1.04);
+      box-shadow: 0 7px 14px rgba(30, 64, 138, 0.32), inset 0 -2px 4px rgba(0, 0, 0, 0.25);
+    }
+
+    html.high-contrast .dot-btn.active {
+      color: #0c111b;
+      box-shadow: 0 0 0 3px rgba(251, 191, 36, 0.35);
+    }
+
+    .explorer-readout {
+      flex: 1;
+      min-width: 210px;
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+    }
+
+    .glyph-preview {
+      display: flex;
+      align-items: center;
+      gap: 0.9rem;
+      padding: 0.75rem 1rem;
+      background: var(--bg-soft);
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+    }
+
+    .braille-big {
+      font-size: 2.8rem;
+      line-height: 1;
+      color: var(--primary);
+      font-family: 'Segoe UI Symbol', 'Noto Sans Thai', sans-serif;
+    }
+
+    .dot-code-badge {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .match-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+    }
+
+    .match-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.45rem 0.75rem;
+      border-radius: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-size: 0.92rem;
+    }
+
+    .match-row span {
+      color: var(--ink-muted);
+      font-size: 0.84rem;
+    }
+
+    .match-row strong {
+      font-size: 1.05rem;
+      color: var(--ink);
+    }
+
+    /* Basics Section */
+    .basics-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 1.25rem;
+    }
+
+    .info-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 1.35rem;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+    }
+
+    .info-card-num {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-weight: 800;
+      display: grid;
+      place-items: center;
+      font-size: 0.95rem;
+    }
+
+    .info-card h3 {
+      margin: 0;
+      font-size: 1.08rem;
+      font-weight: 700;
+    }
+
+    .info-card p, .info-card ul {
+      margin: 0;
+      font-size: 0.94rem;
+      color: var(--ink-muted);
+    }
+
+    .info-card ul {
+      padding-left: 1.2rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+    }
+
+    .cell-anatomy {
+      margin-top: 1.5rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 1.5rem;
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 1.75rem;
+      align-items: center;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .anatomy-diagram {
+      display: flex;
+      align-items: center;
+      gap: 1.25rem;
+      background: var(--bg-soft);
+      padding: 1.15rem 1.4rem;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+    }
+
+    .anatomy-cols {
+      display: grid;
+      grid-template-columns: repeat(2, 34px);
+      gap: 10px 18px;
+    }
+
+    .anatomy-dot {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: var(--primary);
+      color: #fff;
+      font-weight: 700;
+      font-size: 0.9rem;
+      display: grid;
+      place-items: center;
+      box-shadow: 0 3px 6px rgba(30, 64, 138, 0.24);
+    }
+
+    html.high-contrast .anatomy-dot {
+      color: #0c111b;
+    }
+
+    .rule-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      margin-top: 0.85rem;
+    }
+
+    .rule-chip {
+      background: var(--bg-soft);
+      border: 1px solid var(--border);
+      padding: 0.45rem 0.85rem;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+
+    .rule-chip code {
+      font-family: 'IBM Plex Mono', monospace;
+      color: var(--primary);
+      font-weight: 700;
+    }
+
+    /* Visual Illustrations Gallery */
+    .illus-gallery {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 1.25rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .illus-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
+    }
+
+    .illus-card:hover {
+      transform: translateY(-3px);
+      box-shadow: var(--shadow-md);
+      border-color: var(--primary);
+    }
+
+    .illus-frame {
+      background: var(--bg-soft);
+      border-bottom: 1px solid var(--border);
+      aspect-ratio: 16 / 10;
+      width: 100%;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .illus-frame svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .illus-caption {
+      padding: 1rem 1.15rem 1.15rem;
+    }
+
+    .illus-tag {
+      display: inline-block;
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--primary);
+      background: var(--primary-soft);
+      padding: 0.16rem 0.55rem;
+      border-radius: 999px;
+      margin-bottom: 0.4rem;
+    }
+
+    .illus-caption h3 {
+      margin: 0 0 0.3rem;
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .illus-caption p {
+      margin: 0;
+      font-size: 0.87rem;
+      color: var(--ink-muted);
+      line-height: 1.55;
+    }
+
+    .quiz-banner-illus {
+      width: 100%;
+      max-width: 240px;
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: var(--bg-soft);
+      flex-shrink: 0;
+    }
+
+    .quiz-banner-illus svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    /* Translator Section */
+    .translator-shell {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-md);
+      overflow: hidden;
+    }
+
+    .tab-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      padding: 1rem 1.35rem;
+      background: var(--bg-soft);
+      border-bottom: 1px solid var(--border);
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .tab-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .tab-btn {
+      padding: 0.55rem 1.05rem;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--ink-muted);
+      font-weight: 700;
+      font-size: 0.92rem;
+      cursor: pointer;
+      transition: all 0.16s;
+    }
+
+    .tab-btn:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .tab-btn.active {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+
+    html.high-contrast .tab-btn.active {
+      color: #0c111b;
+    }
+
+    .translator-body {
+      padding: 1.5rem;
+    }
+
+    .preset-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 1rem;
+    }
+
+    .preset-label {
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: var(--ink-muted);
+    }
+
+    .preset-btn {
+      border: 1px solid var(--border-strong);
+      background: var(--bg-soft);
+      color: var(--ink);
+      padding: 0.32rem 0.78rem;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .preset-btn:hover {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .input-panel {
+      position: relative;
+      margin-bottom: 1.25rem;
+    }
+
+    .translator-textarea {
+      width: 100%;
+      min-height: 108px;
+      padding: 1rem 1.1rem;
+      border-radius: var(--radius-md);
+      border: 2px solid var(--border-strong);
+      background: var(--surface-elevated);
+      color: var(--ink);
+      font-size: 1.12rem;
+      resize: vertical;
+      transition: border-color 0.16s;
+    }
+
+    .translator-textarea:focus {
+      border-color: var(--primary);
+      outline: none;
+    }
+
+    .output-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 0.9rem;
+    }
+
+    .unicode-box {
+      padding: 1rem 1.15rem;
+      background: var(--bg-soft);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      font-size: 1.85rem;
+      letter-spacing: 0.12em;
+      line-height: 1.5;
+      min-height: 70px;
+      word-break: break-word;
+      margin-bottom: 1.25rem;
+      color: var(--primary);
+      font-family: 'Segoe UI Symbol', 'Noto Sans Thai', sans-serif;
+    }
+
+    .cells-strip-title {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--ink-muted);
+      margin: 0 0 0.75rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .cells-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.65rem;
+      align-items: stretch;
+    }
+
+    .cell-card {
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0.65rem 0.6rem;
+      min-width: 74px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.35rem;
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.15s, border-color 0.15s;
+    }
+
+    .cell-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--primary);
+    }
+
+    .cell-card.is-prefix {
+      background: var(--accent-soft);
+      border-color: color-mix(in srgb, var(--accent) 45%, var(--border));
+    }
+
+    .cell-card.is-space {
+      min-width: 34px;
+      background: transparent;
+      border-style: dashed;
+      justify-content: center;
+      box-shadow: none;
+    }
+
+    .cell-label {
+      font-weight: 700;
+      font-size: 0.95rem;
+      color: var(--ink);
+      text-align: center;
+      line-height: 1.2;
+    }
+
+    .cell-sub {
+      font-size: 0.72rem;
+      color: var(--ink-muted);
+      font-family: 'IBM Plex Mono', monospace;
+    }
+
+    /* Mini 6-dot SVG/CSS cell */
+    .mini-cell {
+      display: grid;
+      grid-template-columns: repeat(2, 13px);
+      grid-template-rows: repeat(3, 13px);
+      gap: 5px 7px;
+      padding: 6px;
+      background: var(--bg-soft);
+      border-radius: 8px;
+      border: 1px solid var(--border);
+    }
+
+    .mini-dot {
+      width: 13px;
+      height: 13px;
+      border-radius: 50%;
+      background: var(--dot-off);
+      border: 1px solid var(--dot-off-border);
+    }
+
+    .mini-dot.on {
+      background: var(--dot-on);
+      border-color: var(--dot-on);
+      box-shadow: 0 1px 3px rgba(30, 64, 138, 0.3);
+    }
+
+    .cell-card.is-prefix .mini-dot.on {
+      background: var(--dot-on-accent);
+      border-color: var(--dot-on-accent);
+    }
+
+    /* Reverse Decoder Mode */
+    .decoder-grid {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 1.5rem;
+      align-items: start;
+    }
+
+    .decoder-pad-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.85rem;
+    }
+
+    .decoder-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      justify-content: center;
+    }
+
+    .decoder-output-box {
+      padding: 1.1rem 1.2rem;
+      background: var(--bg-soft);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      min-height: 82px;
+      font-size: 1.35rem;
+      font-weight: 700;
+      margin-bottom: 1rem;
+    }
+
+    /* Reference Tables */
+    .ref-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .search-input {
+      padding: 0.55rem 0.95rem;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--ink);
+      min-width: 240px;
+      font-size: 0.94rem;
+    }
+
+    .ref-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(136px, 1fr));
+      gap: 0.85rem;
+    }
+
+    .ref-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 0.9rem 0.75rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.45rem;
+      text-align: center;
+      cursor: pointer;
+      transition: transform 0.15s, border-color 0.15s, box-shadow 0.15s;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .ref-item:hover {
+      transform: translateY(-3px);
+      border-color: var(--primary);
+      box-shadow: var(--shadow-md);
+    }
+
+    .ref-char {
+      font-size: 1.55rem;
+      font-weight: 800;
+      color: var(--ink);
+      line-height: 1.15;
+    }
+
+    .ref-cells-row {
+      display: flex;
+      gap: 0.35rem;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .ref-name {
+      font-size: 0.8rem;
+      color: var(--ink-muted);
+      font-weight: 600;
+    }
+
+    .ref-dots {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.75rem;
+      color: var(--primary);
+      background: var(--primary-soft);
+      padding: 0.15rem 0.5rem;
+      border-radius: 999px;
+      font-weight: 600;
+    }
+
+    /* Quiz Section */
+    .quiz-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 1.75rem;
+      box-shadow: var(--shadow-md);
+      max-width: 820px;
+      margin: 0 auto;
+    }
+
+    .quiz-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      flex-wrap: wrap;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 1.35rem;
+    }
+
+    .score-badge {
+      background: var(--accent-soft);
+      color: var(--ink);
+      padding: 0.38rem 0.9rem;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.92rem;
+      border: 1px solid color-mix(in srgb, var(--accent) 40%, var(--border));
+    }
+
+    .quiz-question-box {
+      display: flex;
+      align-items: center;
+      gap: 1.5rem;
+      flex-wrap: wrap;
+      margin-bottom: 1.35rem;
+    }
+
+    .quiz-prompt {
+      font-size: 1.2rem;
+      font-weight: 700;
+      margin: 0;
+      flex: 1;
+      min-width: 240px;
+    }
+
+    .quiz-options {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.8rem;
+    }
+
+    .quiz-opt {
+      padding: 0.95rem 1.1rem;
+      border-radius: var(--radius-sm);
+      border: 2px solid var(--border);
+      background: var(--surface-elevated);
+      color: var(--ink);
+      font-size: 1.05rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: left;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      transition: all 0.15s;
+    }
+
+    .quiz-opt:hover:not(:disabled) {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    .quiz-opt.correct {
+      border-color: var(--success);
+      background: var(--success-soft);
+      color: var(--success);
+    }
+
+    .quiz-opt.wrong {
+      border-color: var(--danger);
+      background: var(--danger-soft);
+      color: var(--danger);
+    }
+
+    .quiz-feedback {
+      margin-top: 1.15rem;
+      padding: 0.9rem 1.1rem;
+      border-radius: var(--radius-sm);
+      font-weight: 600;
+      display: none;
+    }
+
+    .quiz-feedback.show {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .quiz-feedback.ok {
+      background: var(--success-soft);
+      color: var(--success);
+      border: 1px solid color-mix(in srgb, var(--success) 40%, transparent);
+    }
+
+    .quiz-feedback.bad {
+      background: var(--danger-soft);
+      color: var(--danger);
+      border: 1px solid color-mix(in srgb, var(--danger) 40%, transparent);
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: var(--ink);
+      color: var(--bg);
+      padding: 0.75rem 1.2rem;
+      border-radius: var(--radius-sm);
+      font-weight: 600;
+      box-shadow: var(--shadow-md);
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: all 0.22s;
+      z-index: 999;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Footer */
+    footer {
+      border-top: 1px solid var(--border);
+      background: var(--surface);
+      padding: 2.25rem 0;
+      margin-top: 2rem;
+      color: var(--ink-muted);
+      font-size: 0.9rem;
+    }
+
+    .footer-inner {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 1.5rem;
+      flex-wrap: wrap;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Responsive */
+    @media (max-width: 920px) {
+      .hero-grid {
+        grid-template-columns: 1fr;
+      }
+      .basics-grid {
+        grid-template-columns: 1fr;
+      }
+      .illus-gallery {
+        grid-template-columns: 1fr;
+      }
+      .cell-anatomy {
+        grid-template-columns: 1fr;
+      }
+      .decoder-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .hero-facts {
+        grid-template-columns: 1fr;
+      }
+      .quiz-options {
+        grid-template-columns: 1fr;
+      }
+      .nav-links {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#translator">ข้ามไปยังเครื่องแปลอักษรเบรลล์</a>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <a href="#top" class="brand" aria-label="หน้าหลัก เบรลล์เบื้องต้น">
+        <span class="brand-icon" aria-hidden="true">
+          <span class="lit"></span><span class="lit"></span>
+          <span class="lit"></span><span></span>
+          <span></span><span></span>
+        </span>
+        <span>
+          เบรลล์เบื้องต้น
+          <span class="brand-sub">Thai &amp; English Braille Studio</span>
+        </span>
+      </a>
+
+      <nav class="nav-links" aria-label="เมนูหลัก">
+        <a href="#basics">รู้จักอักษรเบรลล์</a>
+        <a href="#translator">เครื่องแปลอักษร</a>
+        <a href="#reference">ตารางเทียบจุด</a>
+        <a href="#quiz">แบบทดสอบ</a>
+      </nav>
+
+      <div class="a11y-tools" role="group" aria-label="เครื่องมือการเข้าถึง">
+        <button type="button" class="tool-btn" id="btn-font-down" title="ลดขนาดตัวอักษร" aria-label="ลดขนาดตัวอักษร">ก-</button>
+        <button type="button" class="tool-btn" id="btn-font-up" title="เพิ่มขนาดตัวอักษร" aria-label="เพิ่มขนาดตัวอักษร">ก+</button>
+        <button type="button" class="tool-btn" id="btn-contrast" aria-pressed="false" title="สลับโหมดคอนทราสต์สูง">
+          คอนทราสต์สูง
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- HERO -->
+    <section class="hero">
+      <div class="container hero-grid">
+        <div>
+          <span class="eyebrow">เรียนรู้ระบบจุดนูน 6 ตำแหน่ง (ระดับ 1 ขั้นพื้นฐาน)</span>
+          <h1 class="hero-title">
+            เข้าใจและแปล<br />
+            <span class="highlight">อักษรเบรลล์เบื้องต้น</span><br />
+            ได้ทันทีในหน้าเดียว
+          </h1>
+          <p class="hero-desc">
+            สำรวจหลักการอ่านและเขียนอักษรเบรลล์ภาษาไทย ภาษาอังกฤษ และตัวเลข ผ่านตัวแปลภาษาแบบเห็นตำแหน่งจุดนูนทีละเซลล์ พร้อมตารางอ้างอิงมาตรฐานและแบบฝึกหัดโต้ตอบ
+          </p>
+          <div class="hero-actions">
+            <a href="#translator" class="btn btn-primary">เริ่มแปลอักษรเบรลล์</a>
+            <a href="#reference" class="btn btn-outline">ดูตาราง 44 พยัญชนะ &amp; สระ</a>
+          </div>
+          <div class="hero-facts">
+            <div class="fact-pill">
+              <strong>6 จุด / เซลล์</strong>
+              <span>2 คอลัมน์ &times; 3 แถว (64 รูปแบบ)</span>
+            </div>
+            <div class="fact-pill">
+              <strong>พ.ศ. 2482</strong>
+              <span>จุดเริ่มต้นเบรลล์ไทยโดย มิสเจนีวีฟ คอลฟิลด์</span>
+            </div>
+            <div class="fact-pill">
+              <strong>2 ทิศทาง</strong>
+              <span>แปลข้อความ &harr; ถอดรหัสจุดนูน</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Interactive 6-dot Explorer -->
+        <div class="card explorer-card" aria-labelledby="explorer-heading">
+          <div class="explorer-head">
+            <h3 id="explorer-heading">ลองกดจุดเบรลล์ (1–6)</h3>
+            <button type="button" class="btn btn-outline btn-sm" id="hero-clear-dots">ล้างจุด</button>
+          </div>
+          <div class="explorer-body">
+            <div class="dot-pad" role="group" aria-label="แป้นจุดเบรลล์ 6 ตำแหน่ง">
+              <button type="button" class="dot-btn active" data-dot="1" aria-pressed="true" title="จุดที่ 1">1</button>
+              <button type="button" class="dot-btn active" data-dot="4" aria-pressed="true" title="จุดที่ 4">4</button>
+              <button type="button" class="dot-btn active" data-dot="2" aria-pressed="true" title="จุดที่ 2">2</button>
+              <button type="button" class="dot-btn active" data-dot="5" aria-pressed="true" title="จุดที่ 5">5</button>
+              <button type="button" class="dot-btn" data-dot="3" aria-pressed="false" title="จุดที่ 3">3</button>
+              <button type="button" class="dot-btn" data-dot="6" aria-pressed="false" title="จุดที่ 6">6</button>
+            </div>
+            <div class="explorer-readout" aria-live="polite">
+              <div class="glyph-preview">
+                <div class="braille-big" id="hero-glyph">⠛</div>
+                <div>
+                  <div class="dot-code-badge" id="hero-dot-code">จุด: 1-2-4-5</div>
+                  <div style="font-size:0.8rem;color:var(--ink-muted);" id="hero-unicode">Unicode: U+281B</div>
+                </div>
+              </div>
+              <div class="match-list">
+                <div class="match-row">
+                  <span>ภาษาไทย</span>
+                  <strong id="hero-match-th">ก (พยัญชนะ)</strong>
+                </div>
+                <div class="match-row">
+                  <span>ภาษาอังกฤษ</span>
+                  <strong id="hero-match-en">g</strong>
+                </div>
+                <div class="match-row">
+                  <span>ตัวเลข (หลัง ⠼)</span>
+                  <strong id="hero-match-num">7</strong>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- BASICS -->
+    <section id="basics">
+      <div class="container">
+        <div class="section-head">
+          <span class="eyebrow">บทเรียนที่ 1 : โครงสร้างพื้นฐาน</span>
+          <h2>หลักการอ่านและแปลอักษรเบรลล์เบื้องต้น</h2>
+          <p>อักษรเบรลล์พัฒนาโดย <strong>หลุยส์ เบรลล์ (Louis Braille)</strong> ในปี ค.ศ. 1824 และนำมาประยุกต์เข้ากับภาษาไทยโดยอิงเสียงและรูปจากอักษรเบรลล์สากล</p>
+        </div>
+
+        <div class="illus-gallery" aria-label="ภาพประกอบการอ่าน เขียน และฝึกอักษรเบรลล์">
+          <!-- Illustration 1: Tactile Reading -->
+          <figure class="illus-card" style="margin:0;">
+            <div class="illus-frame">
+              <svg viewBox="0 0 480 300" role="img" aria-labelledby="illus1-title illus1-desc">
+                <title id="illus1-title">ภาพประกอบการอ่านจุดนูนเบรลล์ด้วยปลายนิ้ว</title>
+                <desc id="illus1-desc">มือทั้งสองข้างกำลังสัมผัสอ่านจุดนูน 6 ตำแหน่งบนกระดาษเบรลล์จากซ้ายไปขวา</desc>
+                <defs>
+                  <linearGradient id="sunBeam" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0%" stop-color="#f59e0b" stop-opacity="0.22" />
+                    <stop offset="100%" stop-color="#f59e0b" stop-opacity="0" />
+                  </linearGradient>
+                  <filter id="paperShadow" x="-10%" y="-10%" width="120%" height="120%">
+                    <feDropShadow dx="0" dy="6" stdDeviation="8" flood-color="#1a2332" flood-opacity="0.12" />
+                  </filter>
+                </defs>
+                <rect width="480" height="300" fill="var(--bg-soft)" />
+                <!-- Decorative background 6-dot pattern -->
+                <g fill="var(--border-strong)" opacity="0.45">
+                  <circle cx="34" cy="36" r="4" /><circle cx="50" cy="36" r="4" />
+                  <circle cx="34" cy="52" r="4" /><circle cx="50" cy="52" r="4" />
+                  <circle cx="34" cy="68" r="4" /><circle cx="50" cy="68" r="4" />
+                  <circle cx="426" cy="222" r="4" /><circle cx="442" cy="222" r="4" />
+                  <circle cx="426" cy="238" r="4" /><circle cx="442" cy="238" r="4" />
+                  <circle cx="426" cy="254" r="4" /><circle cx="442" cy="254" r="4" />
+                </g>
+                <!-- Paper sheet -->
+                <g transform="rotate(-3 240 150)" filter="url(#paperShadow)">
+                  <rect x="64" y="28" width="352" height="232" rx="14" fill="var(--surface)" stroke="var(--border-strong)" stroke-width="2" />
+                  <polygon points="64,28 310,28 190,260 64,260" fill="url(#sunBeam)" />
+                  <!-- Braille embossed dot rows -->
+                  <g>
+                    <!-- Row 1 -->
+                    <circle cx="110" cy="64" r="4" fill="var(--primary)" /><circle cx="122" cy="64" r="4" fill="var(--primary)" />
+                    <circle cx="110" cy="76" r="4" fill="var(--primary)" /><circle cx="122" cy="76" r="4" fill="var(--primary)" />
+                    <circle cx="148" cy="64" r="4" fill="var(--primary)" />
+                    <circle cx="148" cy="76" r="4" fill="var(--dot-off-border)" /><circle cx="160" cy="64" r="4" fill="var(--primary)" />
+                    <circle cx="186" cy="64" r="4" fill="var(--primary)" /><circle cx="198" cy="76" r="4" fill="var(--primary)" />
+                    <circle cx="186" cy="88" r="4" fill="var(--primary)" />
+                    <circle cx="234" cy="64" r="4" fill="var(--accent)" /><circle cx="246" cy="64" r="4" fill="var(--accent)" />
+                    <circle cx="234" cy="76" r="4" fill="var(--accent)" /><circle cx="246" cy="88" r="4" fill="var(--accent)" />
+                    <circle cx="272" cy="64" r="4" fill="var(--primary)" /><circle cx="284" cy="76" r="4" fill="var(--primary)" />
+                    <circle cx="310" cy="64" r="4" fill="var(--primary)" /><circle cx="322" cy="64" r="4" fill="var(--primary)" />
+                    <circle cx="310" cy="88" r="4" fill="var(--primary)" /><circle cx="322" cy="76" r="4" fill="var(--primary)" />
+                    <circle cx="350" cy="64" r="4" fill="var(--primary)" /><circle cx="362" cy="76" r="4" fill="var(--primary)" />
+                    <circle cx="362" cy="88" r="4" fill="var(--primary)" />
+                    <!-- Row 2 -->
+                    <circle cx="110" cy="118" r="4" fill="var(--primary)" /><circle cx="122" cy="130" r="4" fill="var(--primary)" />
+                    <circle cx="148" cy="118" r="4" fill="var(--primary)" /><circle cx="160" cy="118" r="4" fill="var(--primary)" />
+                    <circle cx="160" cy="130" r="4" fill="var(--primary)" />
+                    <circle cx="198" cy="118" r="4" fill="var(--accent)" /><circle cx="186" cy="130" r="4" fill="var(--accent)" />
+                    <circle cx="198" cy="142" r="4" fill="var(--accent)" />
+                    <circle cx="234" cy="118" r="4" fill="var(--primary)" /><circle cx="246" cy="130" r="4" fill="var(--primary)" />
+                    <circle cx="272" cy="118" r="4" fill="var(--primary)" /><circle cx="272" cy="130" r="4" fill="var(--primary)" />
+                    <circle cx="284" cy="130" r="4" fill="var(--primary)" />
+                    <circle cx="310" cy="118" r="4" fill="var(--primary)" /><circle cx="322" cy="130" r="4" fill="var(--primary)" />
+                    <circle cx="350" cy="118" r="4" fill="var(--primary)" /><circle cx="362" cy="118" r="4" fill="var(--primary)" />
+                    <!-- Row 3 -->
+                    <circle cx="110" cy="172" r="4" fill="var(--dot-off-border)" /><circle cx="122" cy="172" r="4" fill="var(--dot-off-border)" />
+                    <circle cx="186" cy="172" r="4" fill="var(--primary)" /><circle cx="198" cy="184" r="4" fill="var(--primary)" />
+                    <circle cx="234" cy="172" r="4" fill="var(--primary)" /><circle cx="246" cy="172" r="4" fill="var(--primary)" />
+                    <circle cx="246" cy="196" r="4" fill="var(--primary)" />
+                    <circle cx="272" cy="172" r="4" fill="var(--primary)" /><circle cx="284" cy="184" r="4" fill="var(--primary)" />
+                  </g>
+                  <!-- Reading direction subtle guide -->
+                  <path d="M108 103 H360" stroke="var(--accent)" stroke-width="2" stroke-dasharray="5 4" opacity="0.7" />
+                  <polygon points="366,103 356,98 356,108" fill="var(--accent)" opacity="0.85" />
+                </g>
+                <!-- Left hand -->
+                <g transform="translate(0, 8)">
+                  <path d="M68,298 L92,226 C95,212 100,192 104,174 C106,164 118,162 120,174 L117,204 L126,154 C129,141 142,141 143,154 L139,198 L152,146 C155,134 168,135 168,148 L161,198 L175,158 C179,147 191,150 189,162 L177,212 L192,194 C200,186 211,194 204,205 L178,244 L158,298 Z" fill="#f3c6a5" stroke="#1a2332" stroke-width="2.5" stroke-linejoin="round" />
+                  <!-- Sleeves -->
+                  <path d="M54,298 L76,246 L172,272 L162,298 Z" fill="var(--primary)" stroke="#1a2332" stroke-width="2.5" stroke-linejoin="round" />
+                </g>
+                <!-- Right hand -->
+                <g transform="translate(0, 8)">
+                  <path d="M322,298 L302,244 L276,205 C269,194 280,186 288,194 L303,212 L291,162 C289,150 301,147 305,158 L319,198 L312,148 C312,135 325,134 328,146 L341,198 L337,154 C338,141 351,141 354,154 L363,204 L360,174 C362,162 374,164 376,174 C380,192 385,212 388,226 L412,298 Z" fill="#f3c6a5" stroke="#1a2332" stroke-width="2.5" stroke-linejoin="round" />
+                  <!-- Sleeves -->
+                  <path d="M318,298 L308,272 L404,246 L426,298 Z" fill="var(--primary)" stroke="#1a2332" stroke-width="2.5" stroke-linejoin="round" />
+                </g>
+              </svg>
+            </div>
+            <figcaption class="illus-caption">
+              <span class="illus-tag">การอ่านสัมผัส</span>
+              <h3>กวาดปลายนิ้วจากซ้ายไปขวา</h3>
+              <p>ใช้นิ้วชี้สัมผัสจุดนูนอย่างแผ่วเบาจากซ้ายไปขวา ช่วยให้แยกตำแหน่งจุด 1–6 ในแต่ละเซลล์ได้แม่นยำ</p>
+            </figcaption>
+          </figure>
+
+          <!-- Illustration 2: Slate & Stylus -->
+          <figure class="illus-card" style="margin:0;">
+            <div class="illus-frame">
+              <svg viewBox="0 0 480 300" role="img" aria-labelledby="illus2-title illus2-desc">
+                <title id="illus2-title">ภาพประกอบกระดานสเลทและเหล็กจารอักษรเบรลล์</title>
+                <desc id="illus2-desc">กระดานสเลทสีน้ำเงินพร้อมช่อง 6 จุด เหล็กจารด้ามไม้ และกระดาษที่มีรอยจุดนูน</desc>
+                <rect width="480" height="300" fill="var(--bg-soft)" />
+                <!-- Paper sheet -->
+                <g transform="rotate(-6 235 155)">
+                  <rect x="86" y="34" width="290" height="225" rx="10" fill="var(--surface)" stroke="var(--border-strong)" stroke-width="2" />
+                  <!-- Embossed dots below slate -->
+                  <g fill="var(--border-strong)">
+                    <circle cx="122" cy="186" r="3.5" /><circle cx="132" cy="186" r="3.5" />
+                    <circle cx="122" cy="196" r="3.5" /><circle cx="152" cy="186" r="3.5" />
+                    <circle cx="162" cy="196" r="3.5" /><circle cx="184" cy="186" r="3.5" />
+                    <circle cx="194" cy="186" r="3.5" /><circle cx="194" cy="206" r="3.5" />
+                    <circle cx="222" cy="186" r="3.5" /><circle cx="232" cy="196" r="3.5" />
+                    <circle cx="122" cy="222" r="3.5" /><circle cx="132" cy="232" r="3.5" />
+                    <circle cx="152" cy="222" r="3.5" /><circle cx="162" cy="222" r="3.5" />
+                    <circle cx="184" cy="222" r="3.5" /><circle cx="184" cy="232" r="3.5" />
+                  </g>
+                </g>
+                <!-- Braille Slate -->
+                <g transform="rotate(-14 215 118)">
+                  <rect x="74" y="64" width="286" height="92" rx="10" fill="var(--primary)" stroke="#1a2332" stroke-width="2.5" />
+                  <!-- Hinges -->
+                  <rect x="114" y="59" width="22" height="10" rx="3" fill="var(--accent)" stroke="#1a2332" stroke-width="1.5" />
+                  <rect x="294" y="59" width="22" height="10" rx="3" fill="var(--accent)" stroke="#1a2332" stroke-width="1.5" />
+                  <!-- Slate windows (grid of 6-dot cells) -->
+                  <g fill="var(--surface)" stroke="#0f234e" stroke-width="1">
+                    <rect x="92" y="78" width="16" height="24" rx="2" />
+                    <rect x="114" y="78" width="16" height="24" rx="2" />
+                    <rect x="136" y="78" width="16" height="24" rx="2" />
+                    <rect x="158" y="78" width="16" height="24" rx="2" />
+                    <rect x="180" y="78" width="16" height="24" rx="2" />
+                    <rect x="202" y="78" width="16" height="24" rx="2" />
+                    <rect x="224" y="78" width="16" height="24" rx="2" />
+                    <rect x="246" y="78" width="16" height="24" rx="2" />
+                    <rect x="268" y="78" width="16" height="24" rx="2" />
+                    <rect x="290" y="78" width="16" height="24" rx="2" />
+                    <rect x="312" y="78" width="16" height="24" rx="2" />
+
+                    <rect x="92" y="114" width="16" height="24" rx="2" />
+                    <rect x="114" y="114" width="16" height="24" rx="2" />
+                    <rect x="136" y="114" width="16" height="24" rx="2" />
+                    <rect x="158" y="114" width="16" height="24" rx="2" />
+                    <rect x="180" y="114" width="16" height="24" rx="2" />
+                    <rect x="202" y="114" width="16" height="24" rx="2" />
+                    <rect x="224" y="114" width="16" height="24" rx="2" />
+                    <rect x="246" y="114" width="16" height="24" rx="2" />
+                    <rect x="268" y="114" width="16" height="24" rx="2" />
+                    <rect x="290" y="114" width="16" height="24" rx="2" />
+                    <rect x="312" y="114" width="16" height="24" rx="2" />
+                  </g>
+                </g>
+                <!-- Stylus -->
+                <g transform="rotate(32 342 192)">
+                  <rect x="318" y="185" width="38" height="12" rx="6" fill="#cbd5e1" stroke="#1a2332" stroke-width="2" />
+                  <polygon points="318,187 296,191 318,195" fill="#94a3b8" stroke="#1a2332" stroke-width="1.8" />
+                  <path d="M352,175 C364,168 386,168 394,180 C402,191 395,208 380,210 C366,212 355,204 352,198 Z" fill="var(--accent)" stroke="#1a2332" stroke-width="2.5" />
+                </g>
+                <!-- Writing direction pill -->
+                <g transform="translate(260, 232)">
+                  <rect x="0" y="0" width="194" height="42" rx="10" fill="var(--surface)" stroke="var(--border-strong)" stroke-width="1.5" />
+                  <text x="97" y="18" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--ink)">เขียนสเลท: ขวา &rarr; ซ้าย</text>
+                  <text x="97" y="34" text-anchor="middle" font-size="10.5" font-weight="600" fill="var(--primary)">พลิกกระดาษอ่าน: ซ้าย &rarr; ขวา</text>
+                </g>
+              </svg>
+            </div>
+            <figcaption class="illus-caption">
+              <span class="illus-tag">การเขียนด้วยมือ</span>
+              <h3>กระดานสเลทและเหล็กจาร</h3>
+              <p>การจารกระดาษให้จุดนูนทะลุไปด้านหลัง ต้องจารจากขวาไปซ้ายแบบกลับด้าน เพื่อให้พลิกอ่านจากซ้ายไปขวาได้ถูกต้อง</p>
+            </figcaption>
+          </figure>
+
+          <!-- Illustration 3: Thai vs English Cell Connection -->
+          <figure class="illus-card" style="margin:0;">
+            <div class="illus-frame">
+              <svg viewBox="0 0 480 300" role="img" aria-labelledby="illus3-title illus3-desc">
+                <title id="illus3-title">ภาพประกอบการเทียบเสียงพยัญชนะไทยกับอักษรเบรลล์สากล</title>
+                <desc id="illus3-desc">แผนภาพเปรียบเทียบการเรียงตัวอักษรไทยในแนวราบและรหัสจุดที่สอดคล้องกับภาษาอังกฤษ</desc>
+                <rect width="480" height="300" fill="var(--bg-soft)" />
+                <!-- Top card: Thai print vs Braille linear -->
+                <rect x="28" y="24" width="424" height="114" rx="14" fill="var(--surface)" stroke="var(--border-strong)" stroke-width="1.8" />
+                <text x="48" y="52" font-size="13" font-weight="800" fill="var(--primary)">ตัวอย่างคำ: "ดี" (สระอีอยู่บน &rarr; เรียงต่อท้าย)</text>
+                <!-- Cell 1: ด -->
+                <rect x="48" y="66" width="84" height="56" rx="10" fill="var(--bg-soft)" stroke="var(--border)" />
+                <text x="72" y="102" font-size="24" font-weight="800" fill="var(--ink)">ด</text>
+                <g transform="translate(96, 74)">
+                  <circle cx="6" cy="6" r="4.5" fill="var(--primary)" /><circle cx="20" cy="6" r="4.5" fill="var(--primary)" />
+                  <circle cx="6" cy="19" r="4.5" fill="var(--dot-off-border)" /><circle cx="20" cy="19" r="4.5" fill="var(--primary)" />
+                  <circle cx="6" cy="32" r="4.5" fill="var(--dot-off-border)" /><circle cx="20" cy="32" r="4.5" fill="var(--dot-off-border)" />
+                </g>
+                <text x="150" y="99" font-size="20" font-weight="800" fill="var(--accent)">+</text>
+                <!-- Cell 2: ี -->
+                <rect x="174" y="66" width="84" height="56" rx="10" fill="var(--bg-soft)" stroke="var(--border)" />
+                <text x="196" y="102" font-size="24" font-weight="800" fill="var(--ink)">◌ี</text>
+                <g transform="translate(222, 74)">
+                  <circle cx="6" cy="6" r="4.5" fill="var(--dot-off-border)" /><circle cx="20" cy="6" r="4.5" fill="var(--dot-off-border)" />
+                  <circle cx="6" cy="19" r="4.5" fill="var(--primary)" /><circle cx="20" cy="19" r="4.5" fill="var(--dot-off-border)" />
+                  <circle cx="6" cy="32" r="4.5" fill="var(--primary)" /><circle cx="20" cy="32" r="4.5" fill="var(--dot-off-border)" />
+                </g>
+                <text x="278" y="99" font-size="20" font-weight="800" fill="var(--ink-muted)">=</text>
+                <!-- Result -->
+                <rect x="304" y="66" width="128" height="56" rx="10" fill="var(--primary-soft)" stroke="var(--primary)" stroke-width="1.5" />
+                <text x="368" y="95" text-anchor="middle" font-size="28" font-weight="700" fill="var(--primary)">⠙⠆</text>
+                <text x="368" y="114" text-anchor="middle" font-size="11" font-weight="700" fill="var(--ink)">1-4-5 | 2-3</text>
+
+                <!-- Bottom card: Dot 6 prefix rule -->
+                <rect x="28" y="156" width="424" height="118" rx="14" fill="var(--surface)" stroke="var(--border-strong)" stroke-width="1.8" />
+                <text x="48" y="184" font-size="13" font-weight="800" fill="var(--accent)">พยัญชนะ 2 เซลล์: ใช้จุดนำ (Prefix) เพื่อแยกเสียงซ้ำ</text>
+                <!-- น -> ณ -->
+                <rect x="48" y="198" width="96" height="58" rx="10" fill="var(--bg-soft)" stroke="var(--border)" />
+                <text x="72" y="234" font-size="22" font-weight="800" fill="var(--ink)">น</text>
+                <g transform="translate(106, 206)">
+                  <circle cx="6" cy="6" r="4" fill="var(--primary)" /><circle cx="19" cy="6" r="4" fill="var(--primary)" />
+                  <circle cx="6" cy="18" r="4" fill="var(--dot-off-border)" /><circle cx="19" cy="18" r="4" fill="var(--primary)" />
+                  <circle cx="6" cy="30" r="4" fill="var(--primary)" /><circle cx="19" cy="30" r="4" fill="var(--dot-off-border)" />
+                </g>
+                <text x="163" y="232" font-size="18" font-weight="800" fill="var(--ink-muted)">&rarr;</text>
+                <rect x="186" y="198" width="246" height="58" rx="10" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5" />
+                <text x="212" y="234" font-size="22" font-weight="800" fill="var(--ink)">ณ =</text>
+                <!-- Prefix Dot 6 -->
+                <g transform="translate(264, 206)">
+                  <circle cx="6" cy="6" r="4" fill="var(--dot-off-border)" /><circle cx="19" cy="6" r="4" fill="var(--dot-off-border)" />
+                  <circle cx="6" cy="18" r="4" fill="var(--dot-off-border)" /><circle cx="19" cy="18" r="4" fill="var(--dot-off-border)" />
+                  <circle cx="6" cy="30" r="4" fill="var(--dot-off-border)" /><circle cx="19" cy="30" r="4" fill="var(--accent)" />
+                </g>
+                <text x="302" y="232" font-size="16" font-weight="800" fill="var(--accent)">+</text>
+                <g transform="translate(322, 206)">
+                  <circle cx="6" cy="6" r="4" fill="var(--primary)" /><circle cx="19" cy="6" r="4" fill="var(--primary)" />
+                  <circle cx="6" cy="18" r="4" fill="var(--dot-off-border)" /><circle cx="19" cy="18" r="4" fill="var(--primary)" />
+                  <circle cx="6" cy="30" r="4" fill="var(--primary)" /><circle cx="19" cy="30" r="4" fill="var(--dot-off-border)" />
+                </g>
+                <text x="392" y="224" text-anchor="middle" font-size="20" font-weight="700" fill="var(--ink)">⠠⠝</text>
+                <text x="392" y="244" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--ink-muted)">จุด 6 + น</text>
+              </svg>
+            </div>
+            <figcaption class="illus-caption">
+              <span class="illus-tag">การประสมคำไทย</span>
+              <h3>เรียงเป็นเส้นตรง &amp; จุดนำ</h3>
+              <p>สระที่อยู่บน-ล่างจะถูกจัดวางเรียงต่อหลังพยัญชนะ และใช้จุดนำ (เช่น จุด 6) หน้าอักษรที่มีเสียงเดียวกัน</p>
+            </figcaption>
+          </figure>
+        </div>
+
+        <div class="basics-grid">
+          <article class="info-card">
+            <div class="info-card-num">1</div>
+            <h3>โครงสร้าง 1 เซลล์ (6 จุดนูน)</h3>
+            <p>
+              อักษรเบรลล์ 1 ช่อง (Cell) ประกอบด้วยจุด 6 ตำแหน่งเรียงเป็น 2 แถวตั้ง:
+              <strong>คอลัมน์ซ้าย</strong> คือจุด <strong>1, 2, 3</strong> จากบนลงล่าง และ
+              <strong>คอลัมน์ขวา</strong> คือจุด <strong>4, 5, 6</strong> จากบนลงล่าง
+            </p>
+          </article>
+
+          <article class="info-card">
+            <div class="info-card-num">2</div>
+            <h3>ภาษาไทยเขียนเรียงในแนวราบ</h3>
+            <ul>
+              <li><strong>สระหน้า</strong> (เ, แ, โ, ไ, ใ) เขียนไว้หน้าพยัญชนะต้น ยกเว้นเมื่อประกอบเป็นสระประสม</li>
+              <li><strong>สระบน-ล่าง</strong> (ิ, ี, ึ, ื, ุ, ู) จะถูกนำมาเขียน<em>ต่อหลัง</em>พยัญชนะ</li>
+              <li><strong>วรรณยุกต์</strong> (่, ้, ๊, ๋) เขียนหลังพยัญชนะหรือสระ (เช่น หลัง ะ, ำ, เอีย, เอือ)</li>
+            </ul>
+          </article>
+
+          <article class="info-card">
+            <div class="info-card-num">3</div>
+            <h3>สัญลักษณ์นำ (Prefix Signs)</h3>
+            <ul>
+              <li><strong>พยัญชนะเสียงซ้ำ (2 เซลล์)</strong> ใช้จุดนำ <code>6</code> (เช่น ภ, ศ, ญ, ณ) หรือ <code>3-6</code> / <code>3-5-6</code></li>
+              <li><strong>เครื่องหมายนำตัวเลข</strong> ใช้ <code>3-4-5-6</code> (⠼) วางหน้าชุดตัวเลขเสมอ</li>
+              <li><strong>ตัวพิมพ์ใหญ่อังกฤษ</strong> ใช้จุด <code>6</code> (⠠) วางหน้าตัวอักษร</li>
+            </ul>
+          </article>
+        </div>
+
+        <div class="cell-anatomy">
+          <div class="anatomy-diagram" aria-label="แผนผังตำแหน่งจุดเบรลล์ 1 ถึง 6">
+            <div class="anatomy-cols">
+              <div class="anatomy-dot">1</div>
+              <div class="anatomy-dot">4</div>
+              <div class="anatomy-dot">2</div>
+              <div class="anatomy-dot">5</div>
+              <div class="anatomy-dot">3</div>
+              <div class="anatomy-dot">6</div>
+            </div>
+            <div style="font-size:0.88rem;color:var(--ink-muted);">
+              <div><strong>ซ้าย:</strong> 1 &rarr; 2 &rarr; 3</div>
+              <div><strong>ขวา:</strong> 4 &rarr; 5 &rarr; 6</div>
+              <div style="margin-top:0.25rem;color:var(--ink);font-weight:600;">อ่านจากซ้ายไปขวา</div>
+            </div>
+          </div>
+          <div>
+            <h3 style="margin:0 0 0.4rem;">เคล็ดลับจำง่าย: เบรลล์ไทยเทียบเสียงอังกฤษ!</h3>
+            <p style="margin:0;color:var(--ink-muted);font-size:0.95rem;">
+              พยัญชนะไทยพื้นฐานจำนวนมากใช้รหัสจุดเดียวกับอักษรอังกฤษที่มีเสียงใกล้เคียงกัน ส่วนพยัญชนะที่มีเสียงซ้ำหรืออักษรสูง-ต่ำจะเพิ่มจุด <strong>6</strong> หรือปรับตำแหน่งจุดเพื่อให้แยกแยะได้ชัดเจน
+            </p>
+            <div class="rule-chips">
+              <span class="rule-chip">ก &harr; g (<code>1-2-4-5</code>)</span>
+              <span class="rule-chip">ข &harr; k (<code>1-3</code>)</span>
+              <span class="rule-chip">ด &harr; d (<code>1-4-5</code>)</span>
+              <span class="rule-chip">ม &harr; m (<code>1-3-4</code>)</span>
+              <span class="rule-chip">น &harr; n (<code>1-3-4-5</code>)</span>
+              <span class="rule-chip">ส &harr; s (<code>2-3-4</code>)</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- INTERACTIVE TRANSLATOR -->
+    <section id="translator">
+      <div class="container">
+        <div class="section-head">
+          <span class="eyebrow">บทเรียนที่ 2 : เครื่องมือแปลแบบโต้ตอบ</span>
+          <h2>เครื่องแปลอักษรเบรลล์เบื้องต้น (2 ทิศทาง)</h2>
+          <p>พิมพ์ข้อความภาษาไทย อังกฤษ หรือตัวเลขเพื่อดูรหัสจุดทีละเซลล์ (อ้างอิงกฎเบรลล์ไทยระดับ 1 และ UEB Grade 1) หรือสลับโหมดกดจุดเพื่อถอดรหัสกลับเป็นตัวอักษร</p>
+        </div>
+
+        <div class="translator-shell">
+          <div class="tab-bar">
+            <div class="tab-group" role="tablist" aria-label="โหมดการแปล">
+              <button type="button" class="tab-btn active" role="tab" aria-selected="true" id="tab-t2b" data-mode="t2b">
+                ข้อความ &rarr; อักษรเบรลล์
+              </button>
+              <button type="button" class="tab-btn" role="tab" aria-selected="false" id="tab-b2t" data-mode="b2t">
+                จุดเบรลล์ &rarr; ถอดรหัสข้อความ
+              </button>
+            </div>
+            <span style="font-size:0.84rem;color:var(--ink-muted);font-weight:600;">
+              รองรับ: ไทย + English + ตัวเลข 0–9 / ๐–๙
+            </span>
+          </div>
+
+          <!-- Panel 1: Text to Braille -->
+          <div class="translator-body" id="panel-t2b">
+            <div class="preset-row">
+              <span class="preset-label">ตัวอย่างคำ:</span>
+              <button type="button" class="preset-btn" data-sample="สวัสดี">สวัสดี</button>
+              <button type="button" class="preset-btn" data-sample="ประเทศไทย">ประเทศไทย</button>
+              <button type="button" class="preset-btn" data-sample="น้ำใจ">น้ำใจ</button>
+              <button type="button" class="preset-btn" data-sample="เดินเล่นกับเสือ">เดินเล่นกับเสือ</button>
+              <button type="button" class="preset-btn" data-sample="Hello 2026">Hello 2026</button>
+            </div>
+
+            <div class="input-panel">
+              <label for="source-text" class="hidden">ป้อนข้อความที่ต้องการแปลเป็นอักษรเบรลล์</label>
+              <textarea id="source-text" class="translator-textarea" placeholder="พิมพ์ข้อความภาษาไทย ภาษาอังกฤษ หรือตัวเลขที่นี่ เช่น สวัสดี ประเทศไทย Hello 2026...">สวัสดี ประเทศไทย</textarea>
+            </div>
+
+            <div class="output-toolbar">
+              <strong style="font-size:0.95rem;">ผลลัพธ์อักษรเบรลล์ (Unicode Braille)</strong>
+              <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+                <button type="button" class="btn btn-outline btn-sm" id="btn-speak">ฟังเสียงอ่าน</button>
+                <button type="button" class="btn btn-primary btn-sm" id="btn-copy-braille">คัดลอกอักษรเบรลล์</button>
+                <button type="button" class="btn btn-outline btn-sm" id="btn-clear-text">ล้างข้อความ</button>
+              </div>
+            </div>
+
+            <div class="unicode-box" id="braille-unicode-output" aria-live="polite"></div>
+
+            <div class="cells-strip-title">
+              <span>แยกวิเคราะห์ทีละเซลล์ (คลิกที่เซลล์เพื่อทดลองแก้ไขจุดด้านบน)</span>
+              <span id="cell-count-badge" style="color:var(--primary);">0 เซลล์</span>
+            </div>
+            <div class="cells-grid" id="braille-cells-breakdown"></div>
+          </div>
+
+          <!-- Panel 2: Braille Dots to Text -->
+          <div class="translator-body hidden" id="panel-b2t">
+            <div class="decoder-grid">
+              <div class="decoder-pad-wrap">
+                <div style="font-weight:700;font-size:0.95rem;">กดจุดเพื่อสร้าง 1 เซลล์</div>
+                <div class="dot-pad" id="decoder-pad" role="group" aria-label="แป้นกดจุดเบรลล์สำหรับถอดรหัส">
+                  <button type="button" class="dot-btn" data-dot="1" aria-pressed="false">1</button>
+                  <button type="button" class="dot-btn" data-dot="4" aria-pressed="false">4</button>
+                  <button type="button" class="dot-btn" data-dot="2" aria-pressed="false">2</button>
+                  <button type="button" class="dot-btn" data-dot="5" aria-pressed="false">5</button>
+                  <button type="button" class="dot-btn" data-dot="3" aria-pressed="false">3</button>
+                  <button type="button" class="dot-btn" data-dot="6" aria-pressed="false">6</button>
+                </div>
+                <div style="font-size:0.88rem;color:var(--ink-muted);" id="decoder-preview-label">
+                  กำลังเลือก: (ยังไม่ได้เลือกจุด)
+                </div>
+                <div class="decoder-controls">
+                  <button type="button" class="btn btn-primary btn-sm" id="dec-add">เพิ่มเซลล์ (+)</button>
+                  <button type="button" class="btn btn-outline btn-sm" id="dec-space">เว้นวรรค</button>
+                  <button type="button" class="btn btn-outline btn-sm" id="dec-back">ลบ 1 เซลล์</button>
+                  <button type="button" class="btn btn-outline btn-sm" id="dec-clear">ล้างทั้งหมด</button>
+                </div>
+              </div>
+
+              <div>
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:0.75rem;flex-wrap:wrap;margin-bottom:0.65rem;">
+                  <strong>โหมดภาษาที่ต้องการถอดรหัส:</strong>
+                  <div class="tab-group">
+                    <button type="button" class="tab-btn active" id="dec-lang-th" data-declang="th">ภาษาไทย</button>
+                    <button type="button" class="tab-btn" id="dec-lang-en" data-declang="en">English / ตัวเลข</button>
+                  </div>
+                </div>
+
+                <label for="dec-unicode-input" style="display:block;font-size:0.88rem;color:var(--ink-muted);margin-bottom:0.35rem;">
+                  หรือวางข้อความ Unicode Braille ลงในช่องนี้ได้โดยตรง:
+                </label>
+                <input id="dec-unicode-input" class="search-input" style="width:100%;border-radius:var(--radius-sm);margin-bottom:1rem;font-size:1.3rem;" placeholder="เช่น ⠛⠁⠝ หรือ ⠎⠺⠁⠞⠙⠑" />
+
+                <div style="font-weight:700;font-size:0.92rem;margin-bottom:0.4rem;">คำที่ถอดรหัสได้:</div>
+                <div class="decoder-output-box" id="decoder-text-output" aria-live="polite">—</div>
+
+                <div style="font-size:0.85rem;color:var(--ink-muted);margin-bottom:0.5rem;">ลำดับเซลล์ที่ป้อน:</div>
+                <div class="cells-grid" id="decoder-cells-strip"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- REFERENCE CHARTS -->
+    <section id="reference">
+      <div class="container">
+        <div class="section-head">
+          <span class="eyebrow">บทเรียนที่ 3 : ตารางอ้างอิงมาตรฐาน</span>
+          <h2>ตารางเทียบอักษรเบรลล์เบื้องต้น</h2>
+          <p>คลิกที่การ์ดใดก็ได้เพื่อส่งตัวอักษรนั้นไปดูจุดนูนบนแป้นจำลองด้านบน หรือใช้ช่องค้นหาเพื่อหาตัวอักษรที่ต้องการ</p>
+        </div>
+
+        <div class="ref-toolbar">
+          <div class="tab-group" role="tablist" aria-label="หมวดหมู่ตารางอักษรเบรลล์">
+            <button type="button" class="tab-btn active" data-refcat="consonants">พยัญชนะไทย (44)</button>
+            <button type="button" class="tab-btn" data-refcat="vowels">สระ &amp; วรรณยุกต์</button>
+            <button type="button" class="tab-btn" data-refcat="english">ภาษาอังกฤษ (A–Z)</button>
+            <button type="button" class="tab-btn" data-refcat="numbers">ตัวเลข &amp; เครื่องหมาย</button>
+          </div>
+          <label for="ref-search" class="hidden">ค้นหาตัวอักษรในตาราง</label>
+          <input type="search" id="ref-search" class="search-input" placeholder="ค้นหาตัวอักษร หรือเลขจุด เช่น ก, 1245..." />
+        </div>
+
+        <div class="ref-grid" id="ref-grid"></div>
+      </div>
+    </section>
+
+    <!-- QUIZ -->
+    <section id="quiz">
+      <div class="container">
+        <div class="section-head" style="text-align:center;">
+          <span class="eyebrow">บทเรียนที่ 4 : ทดสอบความเข้าใจ</span>
+          <h2>แบบทดสอบอ่านอักษรเบรลล์เบื้องต้น</h2>
+          <p style="margin:0 auto;">ลองทายความหมายจากแผนผังจุดเบรลล์เพื่อทบทวนความจำ (สุ่มคำถามใหม่ได้ไม่จำกัด)</p>
+        </div>
+
+        <div class="quiz-card">
+          <div class="quiz-top">
+            <div style="display:flex;align-items:center;gap:1rem;flex-wrap:wrap;">
+              <div class="quiz-banner-illus" aria-hidden="true">
+                <svg viewBox="0 0 240 120">
+                  <rect width="240" height="120" fill="var(--bg-soft)" />
+                  <!-- Open Braille book -->
+                  <path d="M26,96 L26,42 Q72,32 118,46 L118,100 Q72,88 26,96 Z" fill="var(--surface)" stroke="var(--primary)" stroke-width="2" />
+                  <path d="M214,96 L214,42 Q168,32 122,46 L122,100 Q168,88 214,96 Z" fill="var(--surface)" stroke="var(--primary)" stroke-width="2" />
+                  <!-- Dots on left page -->
+                  <g fill="var(--primary)">
+                    <circle cx="46" cy="58" r="2.6" /><circle cx="54" cy="58" r="2.6" /><circle cx="46" cy="66" r="2.6" />
+                    <circle cx="72" cy="58" r="2.6" /><circle cx="80" cy="66" r="2.6" /><circle cx="96" cy="58" r="2.6" />
+                    <circle cx="46" cy="80" r="2.6" /><circle cx="54" cy="86" r="2.6" /><circle cx="72" cy="80" r="2.6" />
+                  </g>
+                  <!-- 6-dot tactile wooden block (2 cols x 3 rows) on right -->
+                  <rect x="148" y="46" width="44" height="52" rx="7" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.8" />
+                  <circle cx="162" cy="58" r="4" fill="var(--accent)" />
+                  <circle cx="178" cy="58" r="4" fill="var(--accent)" />
+                  <circle cx="162" cy="72" r="4" fill="var(--accent)" />
+                  <circle cx="178" cy="72" r="4" fill="var(--accent)" />
+                  <circle cx="162" cy="86" r="4" fill="var(--dot-off-border)" />
+                  <circle cx="178" cy="86" r="4" fill="var(--dot-off-border)" />
+                  <!-- Trophy / star spark -->
+                  <circle cx="120" cy="24" r="14" fill="var(--primary)" />
+                  <path d="M120,15 L122.8,21 L129.2,21.8 L124.5,26.2 L125.7,32.5 L120,29.4 L114.3,32.5 L115.5,26.2 L110.8,21.8 L117.2,21 Z" fill="#fff" />
+                </svg>
+              </div>
+              <div>
+                <strong id="quiz-progress">คำถามที่ 1 / 5</strong>
+                <span style="display:block;font-size:0.84rem;color:var(--ink-muted);" id="quiz-category-label">หมวด: พยัญชนะไทยพื้นฐาน</span>
+              </div>
+            </div>
+            <div style="display:flex;gap:0.65rem;align-items:center;">
+              <span class="score-badge" id="quiz-score">คะแนน: 0</span>
+              <button type="button" class="btn btn-outline btn-sm" id="quiz-restart">เริ่มชุดใหม่</button>
+            </div>
+          </div>
+
+          <div class="quiz-question-box">
+            <div id="quiz-cell-visual"></div>
+            <p class="quiz-prompt" id="quiz-prompt">รหัสจุดเบรลล์ที่แสดงอยู่นี้ ตรงกับตัวอักษรใด?</p>
+          </div>
+
+          <div class="quiz-options" id="quiz-options"></div>
+
+          <div class="quiz-feedback" id="quiz-feedback" aria-live="polite">
+            <span id="quiz-feedback-text"></span>
+            <button type="button" class="btn btn-primary btn-sm" id="quiz-next">ข้อถัดไป &rarr;</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container footer-inner">
+      <div>
+        <strong style="color:var(--ink);">เบรลล์เบื้องต้น (Basic Braille Studio)</strong>
+        <p style="margin:0.35rem 0 0;max-width:640px;">
+          สื่อการเรียนรู้แบบเปิดเพื่อทำความเข้าใจหลักการแปลอักษรเบรลล์ระดับ 1 (Uncontracted / Grade 1)
+          อ้างอิงโครงสร้างจุดนูนภาษาไทยจากมาตรฐานอักษรเบรลล์ไทย (มูลนิธิช่วยคนตาบอดแห่งประเทศไทย ในพระบรมราชินูปถัมภ์ / ตาราง <code>th-g1</code>)
+          และมาตรฐาน Unified English Braille (UEB)
+        </p>
+      </div>
+      <div style="text-align:right;">
+        <div>เปิดใช้งานได้ทันทีผ่านไฟล์ <code>index.html</code></div>
+        <div style="font-size:0.82rem;margin-top:0.2rem;">ออกแบบเพื่อการเข้าถึง (Accessibility-first)</div>
+      </div>
+    </div>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      // ============================================================
+      // 1. BRAILLE DATA TABLES (Verified against Liblouis th-g1 & UEB)
+      // ============================================================
+
+      // Convert array/string of dots e.g. [1,2,4,5] -> Unicode Braille char (U+2800 + bitmask)
+      function dotsToMask(dots) {
+        let mask = 0;
+        for (const d of dots) {
+          if (d >= 1 && d <= 6) mask |= (1 << (d - 1));
+        }
+        return mask;
+      }
+
+      function dotsToChar(dots) {
+        return String.fromCharCode(0x2800 + dotsToMask(dots));
+      }
+
+      function parseDotSpec(spec) {
+        // spec like "1245" or "6-13456" -> array of dot arrays [[1,2,4,5]] or [[6],[1,3,4,5,6]]
+        return spec.split('-').map(part => part.split('').map(Number).filter(n => n >= 1 && n <= 6));
+      }
+
+      function specToUnicode(spec) {
+        return parseDotSpec(spec).map(dotsToChar).join('');
+      }
+
+      function formatDotsLabel(dots) {
+        return dots.length ? dots.join('-') : 'ว่าง';
+      }
+
+      // 44 Thai Consonants (exact th-g1.uti mappings)
+      const THAI_CONSONANTS = [
+        { char: 'ก', spec: '1245', note: '1 เซลล์ (คล้าย g)' },
+        { char: 'ข', spec: '13', note: '1 เซลล์ (คล้าย k)' },
+        { char: 'ฃ', spec: '356-13', note: '2 เซลล์ (356 + ข)' },
+        { char: 'ค', spec: '136', note: '1 เซลล์ (คล้าย u)' },
+        { char: 'ฅ', spec: '36-136', note: '2 เซลล์ (36 + ค)' },
+        { char: 'ฆ', spec: '6-136', note: '2 เซลล์ (6 + ค)' },
+        { char: 'ง', spec: '12456', note: '1 เซลล์ (ก + จุด 6)' },
+        { char: 'จ', spec: '245', note: '1 เซลล์ (คล้าย j)' },
+        { char: 'ฉ', spec: '34', note: '1 เซลล์' },
+        { char: 'ช', spec: '346', note: '1 เซลล์' },
+        { char: 'ซ', spec: '2346', note: '1 เซลล์' },
+        { char: 'ฌ', spec: '6-346', note: '2 เซลล์ (6 + ช)' },
+        { char: 'ญ', spec: '6-13456', note: '2 เซลล์ (6 + ย)' },
+        { char: 'ฎ', spec: '6-145', note: '2 เซลล์ (6 + ด)' },
+        { char: 'ฏ', spec: '6-1256', note: '2 เซลล์ (6 + ต)' },
+        { char: 'ฐ', spec: '6-2345', note: '2 เซลล์ (6 + ถ)' },
+        { char: 'ฑ', spec: '6-23456', note: '2 เซลล์ (6 + ท)' },
+        { char: 'ฒ', spec: '36-23456', note: '2 เซลล์ (36 + ท)' },
+        { char: 'ณ', spec: '6-1345', note: '2 เซลล์ (6 + น)' },
+        { char: 'ด', spec: '145', note: '1 เซลล์ (คล้าย d)' },
+        { char: 'ต', spec: '1256', note: '1 เซลล์' },
+        { char: 'ถ', spec: '2345', note: '1 เซลล์ (คล้าย t)' },
+        { char: 'ท', spec: '23456', note: '1 เซลล์' },
+        { char: 'ธ', spec: '356-23456', note: '2 เซลล์ (356 + ท)' },
+        { char: 'น', spec: '1345', note: '1 เซลล์ (คล้าย n)' },
+        { char: 'บ', spec: '1236', note: '1 เซลล์ (คล้าย v)' },
+        { char: 'ป', spec: '12346', note: '1 เซลล์' },
+        { char: 'ผ', spec: '1234', note: '1 เซลล์ (คล้าย p)' },
+        { char: 'ฝ', spec: '1346', note: '1 เซลล์ (คล้าย x)' },
+        { char: 'พ', spec: '1456', note: '1 เซลล์' },
+        { char: 'ฟ', spec: '1246', note: '1 เซลล์' },
+        { char: 'ภ', spec: '6-1456', note: '2 เซลล์ (6 + พ)' },
+        { char: 'ม', spec: '134', note: '1 เซลล์ (คล้าย m)' },
+        { char: 'ย', spec: '13456', note: '1 เซลล์ (คล้าย y)' },
+        { char: 'ร', spec: '1235', note: '1 เซลล์ (คล้าย r)' },
+        { char: 'ล', spec: '123', note: '1 เซลล์ (คล้าย l)' },
+        { char: 'ว', spec: '2456', note: '1 เซลล์ (คล้าย w)' },
+        { char: 'ศ', spec: '6-234', note: '2 เซลล์ (6 + ส)' },
+        { char: 'ษ', spec: '36-234', note: '2 เซลล์ (36 + ส)' },
+        { char: 'ส', spec: '234', note: '1 เซลล์ (คล้าย s)' },
+        { char: 'ห', spec: '125', note: '1 เซลล์ (คล้าย h)' },
+        { char: 'ฬ', spec: '6-123', note: '2 เซลล์ (6 + ล)' },
+        { char: 'อ', spec: '135', note: '1 เซลล์ (คล้าย o)' },
+        { char: 'ฮ', spec: '123456', note: '1 เซลล์ (เต็ม 6 จุด)' }
+      ];
+
+      // Thai Vowels, Tones & Special Marks (th-g1.uti / th-g1.utb)
+      const THAI_VOWELS_TONES = [
+        { char: 'ะ', spec: '1', note: 'สระอะ (หลังพยัญชนะ)' },
+        { char: 'ั', spec: '345', note: 'ไม้หันอากาศ' },
+        { char: 'า', spec: '16', note: 'สระอา' },
+        { char: 'ำ', spec: '1356', note: 'สระอำ' },
+        { char: 'ิ', spec: '12', note: 'สระอิ (เขียนหลังพยัญชนะ)' },
+        { char: 'ี', spec: '23', note: 'สระอี (เขียนหลังพยัญชนะ)' },
+        { char: 'ึ', spec: '246', note: 'สระอึ (เขียนหลังพยัญชนะ)' },
+        { char: 'ื', spec: '26', note: 'สระอือ (เขียนหลังพยัญชนะ)' },
+        { char: 'ุ', spec: '14', note: 'สระอุ (เขียนหลังพยัญชนะ)' },
+        { char: 'ู', spec: '25', note: 'สระอู (เขียนหลังพยัญชนะ)' },
+        { char: 'เ', spec: '124', note: 'สระเอ (เขียนหน้าพยัญชนะ)' },
+        { char: 'แ', spec: '126', note: 'สระแอ (เขียนหน้าพยัญชนะ)' },
+        { char: 'โ', spec: '24', note: 'สระโอ (เขียนหน้าพยัญชนะ)' },
+        { char: 'ไ', spec: '156', note: 'สระไอ ไม้มลาย' },
+        { char: 'ใ', spec: '156-2', note: 'สระใอ ไม้ม้วน' },
+        { char: 'เ-ีย', spec: '12356', note: 'สระเอีย (ลดรูปเขียนหลังพยัญชนะ)' },
+        { char: 'เ-ือ', spec: '12345', note: 'สระเอือ (ลดรูปเขียนหลังพยัญชนะ)' },
+        { char: 'เ-า', spec: '235', note: 'สระเอา (ลดรูปเขียนหลังพยัญชนะ)' },
+        { char: 'เ-อ', spec: '146', note: 'สระเออ / เ-ิ (เขียนหลังพยัญชนะ)' },
+        { char: 'เ-าะ', spec: '135-1', note: 'สระเอาะ (เขียนหลังพยัญชนะ)' },
+        { char: 'ั-ว', spec: '15', note: 'สระอัว (ลดรูปเขียนหลังพยัญชนะ)' },
+        { char: '่', spec: '35', note: 'ไม้เอก' },
+        { char: '้', spec: '256', note: 'ไม้โท' },
+        { char: '๊', spec: '2356', note: 'ไม้ตรี' },
+        { char: '๋', spec: '236', note: 'ไม้จัตวา' },
+        { char: '็', spec: '3', note: 'ไม้ไต่คู้' },
+        { char: '์', spec: '356', note: 'ทัณฑฆาต (การันต์)' },
+        { char: 'ๆ', spec: '2', note: 'ไม้ยมก' },
+        { char: 'ฯ', spec: '56-23', note: 'ไปยาลน้อย' },
+        { char: 'ฤ', spec: '1235-2', note: 'ตัว ฤ' }
+      ];
+
+      // English A-Z (UEB Grade 1)
+      const ENGLISH_LETTERS = [
+        { char: 'a', spec: '1', note: 'กลุ่ม 1 (แถวบน)' },
+        { char: 'b', spec: '12', note: 'กลุ่ม 1' },
+        { char: 'c', spec: '14', note: 'กลุ่ม 1' },
+        { char: 'd', spec: '145', note: 'กลุ่ม 1' },
+        { char: 'e', spec: '15', note: 'กลุ่ม 1' },
+        { char: 'f', spec: '124', note: 'กลุ่ม 1' },
+        { char: 'g', spec: '1245', note: 'กลุ่ม 1' },
+        { char: 'h', spec: '125', note: 'กลุ่ม 1' },
+        { char: 'i', spec: '24', note: 'กลุ่ม 1' },
+        { char: 'j', spec: '245', note: 'กลุ่ม 1' },
+        { char: 'k', spec: '13', note: 'กลุ่ม 2 (เติมจุด 3)' },
+        { char: 'l', spec: '123', note: 'กลุ่ม 2' },
+        { char: 'm', spec: '134', note: 'กลุ่ม 2' },
+        { char: 'n', spec: '1345', note: 'กลุ่ม 2' },
+        { char: 'o', spec: '135', note: 'กลุ่ม 2' },
+        { char: 'p', spec: '1234', note: 'กลุ่ม 2' },
+        { char: 'q', spec: '12345', note: 'กลุ่ม 2' },
+        { char: 'r', spec: '1235', note: 'กลุ่ม 2' },
+        { char: 's', spec: '234', note: 'กลุ่ม 2' },
+        { char: 't', spec: '2345', note: 'กลุ่ม 2' },
+        { char: 'u', spec: '136', note: 'กลุ่ม 3 (เติมจุด 3, 6)' },
+        { char: 'v', spec: '1236', note: 'กลุ่ม 3' },
+        { char: 'w', spec: '2456', note: 'ข้อยกเว้น (เพิ่มทีหลัง)' },
+        { char: 'x', spec: '1346', note: 'กลุ่ม 3' },
+        { char: 'y', spec: '13456', note: 'กลุ่ม 3' },
+        { char: 'z', spec: '1356', note: 'กลุ่ม 3' }
+      ];
+
+      // Numbers & Punctuation
+      const NUMBERS_PUNCT = [
+        { char: '⠼', spec: '3456', note: 'เครื่องหมายนำตัวเลข' },
+        { char: '1', spec: '1', note: 'เลข 1 (หลัง ⠼ = a)' },
+        { char: '2', spec: '12', note: 'เลข 2 (หลัง ⠼ = b)' },
+        { char: '3', spec: '14', note: 'เลข 3 (หลัง ⠼ = c)' },
+        { char: '4', spec: '145', note: 'เลข 4 (หลัง ⠼ = d)' },
+        { char: '5', spec: '15', note: 'เลข 5 (หลัง ⠼ = e)' },
+        { char: '6', spec: '124', note: 'เลข 6 (หลัง ⠼ = f)' },
+        { char: '7', spec: '1245', note: 'เลข 7 (หลัง ⠼ = g)' },
+        { char: '8', spec: '125', note: 'เลข 8 (หลัง ⠼ = h)' },
+        { char: '9', spec: '24', note: 'เลข 9 (หลัง ⠼ = i)' },
+        { char: '0', spec: '245', note: 'เลข 0 (หลัง ⠼ = j)' },
+        { char: '⠠', spec: '6', note: 'เครื่องหมายตัวพิมพ์ใหญ่' },
+        { char: ',', spec: '2', note: 'จุลภาค (ภาษาอังกฤษ)' },
+        { char: '.', spec: '256', note: 'มหัพภาค / จุดจบประโยค' },
+        { char: '?', spec: '236', note: 'ปรัศนี (เครื่องหมายคำถาม)' },
+        { char: '!', spec: '235', note: 'อัศเจรีย์' },
+        { char: '-', spec: '36', note: 'ยัติภังค์' },
+        { char: '฿', spec: '4-12', note: 'สกุลเงินบาท' }
+      ];
+
+      // Lookup Maps
+      const thaiMap = new Map();
+      for (const item of THAI_CONSONANTS) thaiMap.set(item.char, item.spec);
+      for (const item of THAI_VOWELS_TONES) {
+        if (!item.char.includes('-')) thaiMap.set(item.char, item.spec);
+      }
+      thaiMap.set('ฦ', '123-2');
+      thaiMap.set('฿', '4-12');
+      thaiMap.set('ํ', '5');
+
+      const engMap = new Map();
+      for (const item of ENGLISH_LETTERS) engMap.set(item.char, item.spec);
+
+      const digitMap = {
+        '1': '1', '2': '12', '3': '14', '4': '145', '5': '15',
+        '6': '124', '7': '1245', '8': '125', '9': '24', '0': '245',
+        '๑': '1', '๒': '12', '๓': '14', '๔': '145', '๕': '15',
+        '๖': '124', '๗': '1245', '๘': '125', '๙': '24', '๐': '245'
+      };
+
+      const punctMap = {
+        '.': '256', ',': '2', '?': '236', '!': '235', '-': '36',
+        ':': '25', ';': '23', '(': '126', ')': '345', '/': '34', '"': '236'
+      };
+
+      // ============================================================
+      // 2. UI HELPERS (Mini 6-dot Cell Builder + Toast)
+      // ============================================================
+      function createMiniCellEl(dots) {
+        const wrap = document.createElement('div');
+        wrap.className = 'mini-cell';
+        wrap.setAttribute('aria-hidden', 'true');
+        const dotSet = new Set(dots);
+        // Grid order: row1(1,4), row2(2,5), row3(3,6)
+        const order = [1, 4, 2, 5, 3, 6];
+        for (const d of order) {
+          const dot = document.createElement('span');
+          dot.className = 'mini-dot' + (dotSet.has(d) ? ' on' : '');
+          wrap.appendChild(dot);
+        }
+        return wrap;
+      }
+
+      const toastEl = document.getElementById('toast');
+      let toastTimer = null;
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2300);
+      }
+
+      // ============================================================
+      // 3. HERO 6-DOT EXPLORER
+      // ============================================================
+      const heroPadBtns = Array.from(document.querySelectorAll('.explorer-card .dot-btn'));
+      const heroGlyph = document.getElementById('hero-glyph');
+      const heroDotCode = document.getElementById('hero-dot-code');
+      const heroUnicode = document.getElementById('hero-unicode');
+      const heroMatchTh = document.getElementById('hero-match-th');
+      const heroMatchEn = document.getElementById('hero-match-en');
+      const heroMatchNum = document.getElementById('hero-match-num');
+
+      // Reverse single-cell lookup tables for Explorer & Decoder
+      const reverseThaiSingle = new Map();
+      for (const item of THAI_CONSONANTS) {
+        if (!item.spec.includes('-')) reverseThaiSingle.set(item.spec, `${item.char} (พยัญชนะ)`);
+      }
+      for (const item of THAI_VOWELS_TONES) {
+        if (!item.spec.includes('-')) {
+          const prev = reverseThaiSingle.get(item.spec);
+          reverseThaiSingle.set(item.spec, prev ? `${prev} / ${item.char}` : `${item.char} (${item.note.split(' ')[0]})`);
+        }
+      }
+      reverseThaiSingle.set('3456', '⠼ เครื่องหมายนำตัวเลข');
+
+      const reverseEngSingle = new Map();
+      for (const item of ENGLISH_LETTERS) reverseEngSingle.set(item.spec, item.char);
+      reverseEngSingle.set('6', '⠠ ตัวพิมพ์ใหญ่ (Cap)');
+      reverseEngSingle.set('3456', '⠼ นำตัวเลข');
+
+      const reverseNumSingle = new Map([
+        ['1', '1'], ['12', '2'], ['14', '3'], ['145', '4'], ['15', '5'],
+        ['124', '6'], ['1245', '7'], ['125', '8'], ['24', '9'], ['245', '0']
+      ]);
+
+      function getHeroDots() {
+        return heroPadBtns
+          .filter(b => b.classList.contains('active'))
+          .map(b => Number(b.dataset.dot))
+          .sort((a, b) => a - b);
+      }
+
+      function setHeroDots(dots) {
+        const s = new Set(dots);
+        for (const b of heroPadBtns) {
+          const d = Number(b.dataset.dot);
+          const on = s.has(d);
+          b.classList.toggle('active', on);
+          b.setAttribute('aria-pressed', String(on));
+        }
+        updateHeroExplorer();
+      }
+
+      function updateHeroExplorer() {
+        const dots = getHeroDots();
+        const mask = dotsToMask(dots);
+        const char = String.fromCharCode(0x2800 + mask);
+        const spec = dots.join('');
+        heroGlyph.textContent = char;
+        heroDotCode.textContent = dots.length ? `จุด: ${dots.join('-')}` : 'จุด: (ว่าง)';
+        heroUnicode.textContent = `Unicode: U+${(0x2800 + mask).toString(16).toUpperCase().padStart(4, '0')}`;
+        heroMatchTh.textContent = reverseThaiSingle.get(spec) || (dots.length ? '— (ไม่ตรงอักษรเดี่ยว)' : 'เว้นวรรค');
+        heroMatchEn.textContent = reverseEngSingle.get(spec) || (dots.length ? '—' : 'space');
+        heroMatchNum.textContent = reverseNumSingle.get(spec) || '—';
+      }
+
+      for (const b of heroPadBtns) {
+        b.addEventListener('click', () => {
+          const on = !b.classList.contains('active');
+          b.classList.toggle('active', on);
+          b.setAttribute('aria-pressed', String(on));
+          updateHeroExplorer();
+        });
+      }
+
+      document.getElementById('hero-clear-dots').addEventListener('click', () => setHeroDots([]));
+      updateHeroExplorer();
+
+      // ============================================================
+      // 4. THAI + ENGLISH + NUMBER BRAILLE TRANSLATOR ENGINE
+      // ============================================================
+      const isThaiCons = ch => /[\u0e01-\u0e23\u0e25\u0e27-\u0e2e]/.test(ch);
+      const isTone = ch => /[\u0e48-\u0e4b]/.test(ch);
+      const isThaiDigit = ch => /[\u0e50-\u0e59]/.test(ch);
+      const isAsciiDigit = ch => /[0-9]/.test(ch);
+
+      // Valid second consonant in Thai clusters for compound vowel grouping
+      const CLUSTER_C2 = new Set(['ร', 'ล', 'ว', 'ย', 'น', 'ม', 'ง', 'ณ']);
+      const LEAD_CLUSTER_C1 = new Set(['ก', 'ข', 'ค', 'จ', 'ฉ', 'ต', 'ถ', 'ท', 'บ', 'ป', 'ผ', 'พ', 'ฝ', 'ส', 'ห']);
+
+      function pushSpecCells(cells, spec, label, isPrefix = false) {
+        const dotGroups = parseDotSpec(spec);
+        dotGroups.forEach((dots, idx) => {
+          cells.push({
+            dots,
+            glyph: dotsToChar(dots),
+            label: dotGroups.length > 1 ? `${label}${idx === 0 && isPrefix ? '' : ''}` : label,
+            sub: dots.join('-'),
+            isPrefix: isPrefix || (dotGroups.length > 1 && idx === 0 && (dots.join('') === '6' || dots.join('') === '36' || dots.join('') === '356'))
+          });
+        });
+      }
+
+      function pushThaiConsonant(cells, ch) {
+        const spec = thaiMap.get(ch);
+        if (!spec) return;
+        const groups = parseDotSpec(spec);
+        if (groups.length === 2) {
+          cells.push({ dots: groups[0], glyph: dotsToChar(groups[0]), label: `นำ ${ch}`, sub: groups[0].join('-'), isPrefix: true });
+          cells.push({ dots: groups[1], glyph: dotsToChar(groups[1]), label: ch, sub: groups[1].join('-'), isPrefix: false });
+        } else {
+          cells.push({ dots: groups[0], glyph: dotsToChar(groups[0]), label: ch, sub: groups[0].join('-'), isPrefix: false });
+        }
+      }
+
+      function matchConsonantCluster(text, idx) {
+        if (idx >= text.length || !isThaiCons(text[idx])) return null;
+        // 1 or 2 consonants
+        if (
+          idx + 1 < text.length &&
+          isThaiCons(text[idx + 1]) &&
+          LEAD_CLUSTER_C1.has(text[idx]) &&
+          CLUSTER_C2.has(text[idx + 1])
+        ) {
+          // Only treat as 2-consonant cluster if next char completes a compound vowel
+          return { chars: [text[idx], text[idx + 1]], nextIdx: idx + 2 };
+        }
+        return { chars: [text[idx]], nextIdx: idx + 1 };
+      }
+
+      function translateTextToBrailleCells(text) {
+        const cells = [];
+        let i = 0;
+
+        while (i < text.length) {
+          const ch = text[i];
+
+          // Whitespace
+          if (/\s/.test(ch)) {
+            cells.push({ space: true, glyph: ch === '\n' ? '\n' : ' ', label: 'เว้นวรรค' });
+            i++;
+            continue;
+          }
+
+          // Arabic digits run
+          if (isAsciiDigit(ch)) {
+            pushSpecCells(cells, '3456', 'นำเลข', true);
+            while (i < text.length && isAsciiDigit(text[i])) {
+              const d = text[i];
+              pushSpecCells(cells, digitMap[d], d, false);
+              i++;
+            }
+            continue;
+          }
+
+          // Thai digits run (dot 6 + 3456 per th-g1.uti)
+          if (isThaiDigit(ch)) {
+            pushSpecCells(cells, '6', 'นำเลขไทย', true);
+            pushSpecCells(cells, '3456', 'นำเลข', true);
+            while (i < text.length && isThaiDigit(text[i])) {
+              const d = text[i];
+              pushSpecCells(cells, digitMap[d], d, false);
+              i++;
+            }
+            continue;
+          }
+
+          // English letters
+          if (/[A-Za-z]/.test(ch)) {
+            const isUpper = ch >= 'A' && ch <= 'Z';
+            if (isUpper) {
+              pushSpecCells(cells, '6', 'ตัวใหญ่', true);
+            }
+            const lower = ch.toLowerCase();
+            pushSpecCells(cells, engMap.get(lower), ch, false);
+            i++;
+            continue;
+          }
+
+          // Thai leading 'เ' compound vowels (check 2-cons cluster first, then 1-cons)
+          if (ch === 'เ') {
+            let matched = false;
+            const tryClusters = [];
+            const c2 = matchConsonantCluster(text, i + 1);
+            if (c2 && c2.chars.length === 2) tryClusters.push(c2);
+            if (i + 1 < text.length && isThaiCons(text[i + 1])) {
+              tryClusters.push({ chars: [text[i + 1]], nextIdx: i + 2 });
+            }
+
+            for (const cl of tryClusters) {
+              let k = cl.nextIdx;
+              let tone = '';
+              if (k < text.length && isTone(text[k])) {
+                tone = text[k];
+                k++;
+              }
+
+              // เ-ีย(ะ)
+              if (text[k] === 'ี' && text[k + 1] === 'ย') {
+                cl.chars.forEach(c => pushThaiConsonant(cells, c));
+                pushSpecCells(cells, '12356', 'เ-ีย', false);
+                if (text[k + 2] === 'ะ') {
+                  pushSpecCells(cells, '1', 'ะ', false);
+                  k += 3;
+                } else {
+                  k += 2;
+                }
+                if (tone) pushSpecCells(cells, thaiMap.get(tone), tone, false);
+                i = k;
+                matched = true;
+                break;
+              }
+
+              // เ-ือ(ะ)
+              if (text[k] === 'ื' && text[k + 1] === 'อ') {
+                cl.chars.forEach(c => pushThaiConsonant(cells, c));
+                pushSpecCells(cells, '12345', 'เ-ือ', false);
+                if (text[k + 2] === 'ะ') {
+                  pushSpecCells(cells, '1', 'ะ', false);
+                  k += 3;
+                } else {
+                  k += 2;
+                }
+                if (tone) pushSpecCells(cells, thaiMap.get(tone), tone, false);
+                i = k;
+                matched = true;
+                break;
+              }
+
+              // เ-าะ or เ-า
+              if (text[k] === 'า') {
+                cl.chars.forEach(c => pushThaiConsonant(cells, c));
+                if (text[k + 1] === 'ะ') {
+                  pushSpecCells(cells, '135', 'เ-าะ(อ)', false);
+                  pushSpecCells(cells, '1', 'ะ', false);
+                  k += 2;
+                } else {
+                  pushSpecCells(cells, '235', 'เ-า', false);
+                  k += 1;
+                }
+                if (tone) pushSpecCells(cells, thaiMap.get(tone), tone, false);
+                i = k;
+                matched = true;
+                break;
+              }
+
+              // เ-ิ (สระเออมีตัวสะกด)
+              if (text[k] === 'ิ') {
+                cl.chars.forEach(c => pushThaiConsonant(cells, c));
+                pushSpecCells(cells, '146', 'เ-ิ', false);
+                if (tone) pushSpecCells(cells, thaiMap.get(tone), tone, false);
+                i = k + 1;
+                matched = true;
+                break;
+              }
+
+              // เ-อ / เ-อะ (guard against เ-อยู่ / เ-อยาก / เ-ออก)
+              if (text[k] === 'อ' && text[k + 1] !== 'ย' && text[k + 1] !== 'อ') {
+                cl.chars.forEach(c => pushThaiConsonant(cells, c));
+                pushSpecCells(cells, '146', 'เ-อ', false);
+                if (text[k + 1] === 'ะ') {
+                  pushSpecCells(cells, '1', 'ะ', false);
+                  k += 2;
+                } else {
+                  k += 1;
+                }
+                if (tone) pushSpecCells(cells, thaiMap.get(tone), tone, false);
+                i = k;
+                matched = true;
+                break;
+              }
+
+              // เ-ะ
+              if (text[k] === 'ะ') {
+                cl.chars.forEach(c => pushThaiConsonant(cells, c));
+                pushSpecCells(cells, '124', 'เ', false);
+                pushSpecCells(cells, '1', 'ะ', false);
+                if (tone) pushSpecCells(cells, thaiMap.get(tone), tone, false);
+                i = k + 1;
+                matched = true;
+                break;
+              }
+            }
+            if (matched) continue;
+          }
+
+          // Thai consonant + (ั-ว) or tone reorder before ะ / ำ
+          if (isThaiCons(ch)) {
+            pushThaiConsonant(cells, ch);
+            i++;
+
+            // Check ั + (tone?) + ว (สระอัว)
+            if (text[i] === 'ั') {
+              let k = i + 1;
+              let tone = '';
+              if (k < text.length && isTone(text[k])) {
+                tone = text[k];
+                k++;
+              }
+              if (text[k] === 'ว') {
+                pushSpecCells(cells, '15', 'ั-ว', false);
+                if (tone) pushSpecCells(cells, thaiMap.get(tone), tone, false);
+                i = k + 1;
+                continue;
+              }
+            }
+
+            // Check (tone) followed directly by ะ or ำ -> vowel comes BEFORE tone in Braille
+            if (i < text.length && isTone(text[i]) && (text[i + 1] === 'ะ' || text[i + 1] === 'ำ')) {
+              const tone = text[i];
+              const vowel = text[i + 1];
+              pushSpecCells(cells, thaiMap.get(vowel), vowel, false);
+              pushSpecCells(cells, thaiMap.get(tone), tone, false);
+              i += 2;
+              continue;
+            }
+            continue;
+          }
+
+          // Other Thai vowels / tones / signs
+          if (thaiMap.has(ch)) {
+            const spec = thaiMap.get(ch);
+            if (ch === 'ใ') {
+              pushSpecCells(cells, '156', 'ใ(ไ)', false);
+              pushSpecCells(cells, '2', 'ใ(จุด2)', false);
+            } else {
+              pushSpecCells(cells, spec, ch, false);
+            }
+            i++;
+            continue;
+          }
+
+          // Punctuation
+          if (punctMap[ch]) {
+            pushSpecCells(cells, punctMap[ch], ch, false);
+            i++;
+            continue;
+          }
+
+          // Fallback unknown char
+          cells.push({ space: true, glyph: ch, label: ch });
+          i++;
+        }
+
+        return cells;
+      }
+
+      // Bind Text-to-Braille UI
+      const sourceTextEl = document.getElementById('source-text');
+      const unicodeOutEl = document.getElementById('braille-unicode-output');
+      const cellsBreakdownEl = document.getElementById('braille-cells-breakdown');
+      const cellCountBadge = document.getElementById('cell-count-badge');
+
+      function renderTranslation() {
+        const txt = sourceTextEl.value;
+        const cells = translateTextToBrailleCells(txt);
+        const unicodeStr = cells.map(c => c.glyph).join('');
+        unicodeOutEl.textContent = unicodeStr || '—';
+
+        const realCells = cells.filter(c => !c.space);
+        cellCountBadge.textContent = `${realCells.length} เซลล์`;
+
+        cellsBreakdownEl.innerHTML = '';
+        for (const cell of cells) {
+          if (cell.space) {
+            const sp = document.createElement('div');
+            sp.className = 'cell-card is-space';
+            sp.innerHTML = `<span class="cell-sub">${cell.glyph === '\n' ? '↵' : '␣'}</span>`;
+            cellsBreakdownEl.appendChild(sp);
+            continue;
+          }
+
+          const card = document.createElement('button');
+          card.type = 'button';
+          card.className = 'cell-card' + (cell.isPrefix ? ' is-prefix' : '');
+          card.title = `คลิกเพื่อส่งจุด ${cell.sub} ไปยังแป้นจำลอง`;
+          card.style.cursor = 'pointer';
+          card.appendChild(createMiniCellEl(cell.dots));
+
+          const lbl = document.createElement('div');
+          lbl.className = 'cell-label';
+          lbl.textContent = cell.label;
+
+          const sub = document.createElement('div');
+          sub.className = 'cell-sub';
+          sub.textContent = cell.sub;
+
+          card.appendChild(lbl);
+          card.appendChild(sub);
+          card.addEventListener('click', () => {
+            setHeroDots(cell.dots);
+            document.querySelector('.explorer-card').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            showToast(`แสดงจุด ${cell.sub} (${cell.label}) บนแป้นจำลองแล้ว`);
+          });
+          cellsBreakdownEl.appendChild(card);
+        }
+      }
+
+      sourceTextEl.addEventListener('input', renderTranslation);
+      document.querySelectorAll('.preset-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          sourceTextEl.value = btn.dataset.sample;
+          renderTranslation();
+        });
+      });
+
+      document.getElementById('btn-clear-text').addEventListener('click', () => {
+        sourceTextEl.value = '';
+        renderTranslation();
+        sourceTextEl.focus();
+      });
+
+      document.getElementById('btn-copy-braille').addEventListener('click', async () => {
+        const text = unicodeOutEl.textContent;
+        if (!text || text === '—') {
+          showToast('ยังไม่มีอักษรเบรลล์ให้คัดลอก');
+          return;
+        }
+        try {
+          await navigator.clipboard.writeText(text);
+          showToast('คัดลอกอักษรเบรลล์เรียบร้อยแล้ว');
+        } catch {
+          showToast('ไม่สามารถคัดลอกอัตโนมัติได้ กรุณาลากคลุมข้อความ');
+        }
+      });
+
+      document.getElementById('btn-speak').addEventListener('click', () => {
+        const text = sourceTextEl.value.trim();
+        if (!text) return;
+        if (!('speechSynthesis' in window)) {
+          showToast('เบราว์เซอร์นี้ไม่รองรับการอ่านออกเสียง');
+          return;
+        }
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.lang = /[ก-๛]/.test(text) ? 'th-TH' : 'en-US';
+        utter.rate = 0.95;
+        window.speechSynthesis.speak(utter);
+      });
+
+      renderTranslation();
+
+      // ============================================================
+      // 5. BRAILLE-TO-TEXT DECODER (Mode 2)
+      // ============================================================
+      const decoderPadBtns = Array.from(document.querySelectorAll('#decoder-pad .dot-btn'));
+      const decoderPreviewLabel = document.getElementById('decoder-preview-label');
+      const decUnicodeInput = document.getElementById('dec-unicode-input');
+      const decoderTextOut = document.getElementById('decoder-text-output');
+      const decoderStrip = document.getElementById('decoder-cells-strip');
+      let decoderLang = 'th';
+
+      // Build exact reverse lookup dictionaries for Thai & English multi-cell decoding
+      const thSingleDecode = new Map();
+      const thPrefix6 = new Map();
+      const thPrefix36 = new Map();
+      const thPrefix356 = new Map();
+
+      for (const item of THAI_CONSONANTS) {
+        if (item.spec.startsWith('6-')) thPrefix6.set(item.spec.slice(2), item.char);
+        else if (item.spec.startsWith('36-')) thPrefix36.set(item.spec.slice(3), item.char);
+        else if (item.spec.startsWith('356-')) thPrefix356.set(item.spec.slice(4), item.char);
+        else thSingleDecode.set(item.spec, item.char);
+      }
+      for (const item of THAI_VOWELS_TONES) {
+        if (!item.spec.includes('-')) {
+          if (item.char === 'เ-ีย') thSingleDecode.set(item.spec, 'เ-ีย');
+          else if (item.char === 'เ-ือ') thSingleDecode.set(item.spec, 'เ-ือ');
+          else if (item.char === 'เ-า') thSingleDecode.set(item.spec, 'เ-า');
+          else if (item.char === 'เ-อ') thSingleDecode.set(item.spec, 'เ-อ');
+          else if (item.char === 'ั-ว') thSingleDecode.set(item.spec, 'ั-ว');
+          else thSingleDecode.set(item.spec, item.char);
+        }
+      }
+
+      const enSingleDecode = new Map();
+      for (const item of ENGLISH_LETTERS) enSingleDecode.set(item.spec, item.char);
+
+      function maskToDots(mask) {
+        const res = [];
+        for (let d = 1; d <= 6; d++) {
+          if (mask & (1 << (d - 1))) res.push(d);
+        }
+        return res;
+      }
+
+      function decodeBrailleString(brailleStr) {
+        const tokens = Array.from(brailleStr).map(ch => {
+          const code = ch.charCodeAt(0);
+          if (code >= 0x2800 && code <= 0x283f) {
+            const mask = code - 0x2800;
+            const dots = maskToDots(mask);
+            return { isSpace: mask === 0, dots, spec: dots.join(''), glyph: ch };
+          }
+          if (/\s/.test(ch)) return { isSpace: true, dots: [], spec: '', glyph: ' ' };
+          return null;
+        }).filter(Boolean);
+
+        let out = '';
+        let numberMode = false;
+        let capNext = false;
+        let i = 0;
+
+        while (i < tokens.length) {
+          const t = tokens[i];
+          if (t.isSpace) {
+            out += ' ';
+            numberMode = false;
+            capNext = false;
+            i++;
+            continue;
+          }
+
+          if (t.spec === '3456') {
+            numberMode = true;
+            i++;
+            continue;
+          }
+
+          if (numberMode) {
+            if (reverseNumSingle.has(t.spec)) {
+              out += reverseNumSingle.get(t.spec);
+              i++;
+              continue;
+            } else {
+              numberMode = false;
+            }
+          }
+
+          if (decoderLang === 'en') {
+            if (t.spec === '6') {
+              capNext = true;
+              i++;
+              continue;
+            }
+            const letter = enSingleDecode.get(t.spec) || punctMapReverse(t.spec) || '?';
+            out += capNext ? letter.toUpperCase() : letter;
+            capNext = false;
+            i++;
+            continue;
+          }
+
+          // Thai mode
+          const next = tokens[i + 1];
+          if (t.spec === '6' && next && thPrefix6.has(next.spec)) {
+            out += thPrefix6.get(next.spec);
+            i += 2;
+            continue;
+          }
+          if (t.spec === '36' && next && thPrefix36.has(next.spec)) {
+            out += thPrefix36.get(next.spec);
+            i += 2;
+            continue;
+          }
+          if (t.spec === '356' && next && thPrefix356.has(next.spec)) {
+            out += thPrefix356.get(next.spec);
+            i += 2;
+            continue;
+          }
+          if (t.spec === '156' && next && next.spec === '2') {
+            out += 'ใ';
+            i += 2;
+            continue;
+          }
+          if (t.spec === '1235' && next && next.spec === '2') {
+            out += 'ฤ';
+            i += 2;
+            continue;
+          }
+          if (t.spec === '56' && next && next.spec === '23') {
+            out += 'ฯ';
+            i += 2;
+            continue;
+          }
+
+          const ch = thSingleDecode.get(t.spec) || punctMapReverse(t.spec) || '?';
+          out += ch;
+          i++;
+        }
+
+        return { out, tokens };
+      }
+
+      function punctMapReverse(spec) {
+        for (const [k, v] of Object.entries(punctMap)) {
+          if (v === spec) return k;
+        }
+        return null;
+      }
+
+      function getDecoderPadDots() {
+        return decoderPadBtns
+          .filter(b => b.classList.contains('active'))
+          .map(b => Number(b.dataset.dot))
+          .sort((a, b) => a - b);
+      }
+
+      function clearDecoderPad() {
+        for (const b of decoderPadBtns) {
+          b.classList.remove('active');
+          b.setAttribute('aria-pressed', 'false');
+        }
+        decoderPreviewLabel.textContent = 'กำลังเลือก: (ยังไม่ได้เลือกจุด)';
+      }
+
+      function renderDecoderOutput() {
+        const str = decUnicodeInput.value;
+        const { out, tokens } = decodeBrailleString(str);
+        decoderTextOut.textContent = out || '—';
+
+        decoderStrip.innerHTML = '';
+        for (const t of tokens) {
+          if (t.isSpace) {
+            const sp = document.createElement('div');
+            sp.className = 'cell-card is-space';
+            sp.innerHTML = '<span class="cell-sub">␣</span>';
+            decoderStrip.appendChild(sp);
+          } else {
+            const card = document.createElement('div');
+            card.className = 'cell-card';
+            card.appendChild(createMiniCellEl(t.dots));
+            const sub = document.createElement('div');
+            sub.className = 'cell-sub';
+            sub.textContent = t.dots.join('-');
+            card.appendChild(sub);
+            decoderStrip.appendChild(card);
+          }
+        }
+      }
+
+      for (const b of decoderPadBtns) {
+        b.addEventListener('click', () => {
+          const on = !b.classList.contains('active');
+          b.classList.toggle('active', on);
+          b.setAttribute('aria-pressed', String(on));
+          const dots = getDecoderPadDots();
+          decoderPreviewLabel.textContent = dots.length
+            ? `กำลังเลือก: ${dotsToChar(dots)} (จุด ${dots.join('-')})`
+            : 'กำลังเลือก: (ยังไม่ได้เลือกจุด)';
+        });
+      }
+
+      document.getElementById('dec-add').addEventListener('click', () => {
+        const dots = getDecoderPadDots();
+        if (!dots.length) {
+          showToast('กรุณากดเลือกอย่างน้อย 1 จุดก่อนเพิ่มเซลล์');
+          return;
+        }
+        decUnicodeInput.value += dotsToChar(dots);
+        clearDecoderPad();
+        renderDecoderOutput();
+      });
+
+      document.getElementById('dec-space').addEventListener('click', () => {
+        decUnicodeInput.value += ' ';
+        renderDecoderOutput();
+      });
+
+      document.getElementById('dec-back').addEventListener('click', () => {
+        const arr = Array.from(decUnicodeInput.value);
+        arr.pop();
+        decUnicodeInput.value = arr.join('');
+        renderDecoderOutput();
+      });
+
+      document.getElementById('dec-clear').addEventListener('click', () => {
+        decUnicodeInput.value = '';
+        clearDecoderPad();
+        renderDecoderOutput();
+      });
+
+      decUnicodeInput.addEventListener('input', renderDecoderOutput);
+
+      document.querySelectorAll('[data-declang]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          decoderLang = btn.dataset.declang;
+          document.querySelectorAll('[data-declang]').forEach(b => b.classList.toggle('active', b === btn));
+          renderDecoderOutput();
+        });
+      });
+
+      // Mode switch tabs (T2B / B2T)
+      const panelT2B = document.getElementById('panel-t2b');
+      const panelB2T = document.getElementById('panel-b2t');
+      document.querySelectorAll('[data-mode]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const mode = btn.dataset.mode;
+          document.querySelectorAll('[data-mode]').forEach(b => {
+            const active = b === btn;
+            b.classList.toggle('active', active);
+            b.setAttribute('aria-selected', String(active));
+          });
+          panelT2B.classList.toggle('hidden', mode !== 't2b');
+          panelB2T.classList.toggle('hidden', mode !== 'b2t');
+        });
+      });
+
+      // ============================================================
+      // 6. REFERENCE CHARTS
+      // ============================================================
+      const refCategories = {
+        consonants: THAI_CONSONANTS,
+        vowels: THAI_VOWELS_TONES,
+        english: ENGLISH_LETTERS,
+        numbers: NUMBERS_PUNCT
+      };
+
+      let currentRefCat = 'consonants';
+      const refGrid = document.getElementById('ref-grid');
+      const refSearch = document.getElementById('ref-search');
+
+      function renderRefGrid() {
+        const query = refSearch.value.trim().toLowerCase();
+        const items = refCategories[currentRefCat].filter(item => {
+          if (!query) return true;
+          return (
+            item.char.toLowerCase().includes(query) ||
+            item.spec.includes(query.replace(/-/g, '')) ||
+            item.note.toLowerCase().includes(query)
+          );
+        });
+
+        refGrid.innerHTML = '';
+        if (!items.length) {
+          refGrid.innerHTML = '<p style="grid-column:1/-1;color:var(--ink-muted);">ไม่พบรายการที่ค้นหา</p>';
+          return;
+        }
+
+        for (const item of items) {
+          const card = document.createElement('button');
+          card.type = 'button';
+          card.className = 'ref-item';
+          card.title = `คลิกเพื่อดู ${item.char} บนแป้นจำลอง 6 จุด`;
+
+          const ch = document.createElement('div');
+          ch.className = 'ref-char';
+          ch.textContent = item.char;
+
+          const cellsRow = document.createElement('div');
+          cellsRow.className = 'ref-cells-row';
+          const dotGroups = parseDotSpec(item.spec);
+          dotGroups.forEach(dots => cellsRow.appendChild(createMiniCellEl(dots)));
+
+          const dotsBadge = document.createElement('div');
+          dotsBadge.className = 'ref-dots';
+          dotsBadge.textContent = dotGroups.map(g => g.join('')).join(' + ');
+
+          const note = document.createElement('div');
+          note.className = 'ref-name';
+          note.textContent = item.note;
+
+          card.appendChild(ch);
+          card.appendChild(cellsRow);
+          card.appendChild(dotsBadge);
+          card.appendChild(note);
+
+          card.addEventListener('click', () => {
+            const firstDots = dotGroups[0];
+            setHeroDots(firstDots);
+            document.querySelector('.explorer-card').scrollIntoView({ behavior: 'smooth', block: 'center' });
+            showToast(`แสดง "${item.char}" (จุด ${item.spec}) บนแป้นจำลองแล้ว`);
+          });
+
+          refGrid.appendChild(card);
+        }
+      }
+
+      document.querySelectorAll('[data-refcat]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          currentRefCat = btn.dataset.refcat;
+          document.querySelectorAll('[data-refcat]').forEach(b => b.classList.toggle('active', b === btn));
+          renderRefGrid();
+        });
+      });
+
+      refSearch.addEventListener('input', renderRefGrid);
+      renderRefGrid();
+
+      // ============================================================
+      // 7. INTERACTIVE QUIZ
+      // ============================================================
+      const QUIZ_POOL = [
+        { char: 'ก', spec: '1245', cat: 'พยัญชนะไทยพื้นฐาน', choices: ['ก', 'ข', 'ง', 'ด'], explain: 'ก ใช้จุด 1-2-4-5 เทียบเสียงเดียวกับตัว g ในภาษาอังกฤษ' },
+        { char: 'ข', spec: '13', cat: 'พยัญชนะไทยพื้นฐาน', choices: ['ข', 'ค', 'ม', 'ล'], explain: 'ข ใช้จุด 1-3 เทียบเสียงเดียวกับตัว k ในภาษาอังกฤษ' },
+        { char: 'ด', spec: '145', cat: 'พยัญชนะไทยพื้นฐาน', choices: ['ต', 'ด', 'น', 'จ'], explain: 'ด ใช้จุด 1-4-5 เทียบเสียงเดียวกับตัว d ในภาษาอังกฤษ' },
+        { char: 'ม', spec: '134', cat: 'พยัญชนะไทยพื้นฐาน', choices: ['น', 'ม', 'ร', 'พ'], explain: 'ม ใช้จุด 1-3-4 เทียบเสียงเดียวกับตัว m ในภาษาอังกฤษ' },
+        { char: 'ส', spec: '234', cat: 'พยัญชนะไทยพื้นฐาน', choices: ['ซ', 'ว', 'ส', 'ห'], explain: 'ส ใช้จุด 2-3-4 เทียบเสียงเดียวกับตัว s ในภาษาอังกฤษ' },
+        { char: 'ง', spec: '12456', cat: 'พยัญชนะไทยพื้นฐาน', choices: ['ก', 'ง', 'ย', 'ฮ'], explain: 'ง ใช้จุด 1-2-4-5-6 (เหมือน ก แล้วเพิ่มจุดที่ 6)' },
+        { char: 'า', spec: '16', cat: 'สระและวรรณยุกต์', choices: ['ะ', 'า', 'ิ', 'ำ'], explain: 'สระอา (-า) ใช้จุด 1-6 เขียนต่อหลังพยัญชนะต้น' },
+        { char: 'ำ', spec: '1356', cat: 'สระและวรรณยุกต์', choices: ['ำ', 'ั', 'เ', 'ไ'], explain: 'สระอำ (-ำ) ใช้จุด 1-3-5-6' },
+        { char: '่ (ไม้เอก)', spec: '35', cat: 'สระและวรรณยุกต์', choices: ['่ (ไม้เอก)', '้ (ไม้โท)', '๊ (ไม้ตรี)', '๋ (ไม้จัตวา)'], explain: 'ไม้เอก ใช้จุด 3-5 ส่วนไม้โทใช้จุด 2-5-6' },
+        { char: '⠼ (นำตัวเลข)', spec: '3456', cat: 'สัญลักษณ์พิเศษ', choices: ['⠠ (ตัวใหญ่)', '⠼ (นำตัวเลข)', '่ (ไม้เอก)', 'ฮ'], explain: 'จุด 3-4-5-6 (⠼) คือเครื่องหมายนำตัวเลข ต้องวางหน้าตัวเลขเสมอ' },
+        { char: 'a', spec: '1', cat: 'ภาษาอังกฤษ (Grade 1)', choices: ['a', 'b', 'c', 'e'], explain: 'a ในภาษาอังกฤษ (และสระอะในภาษาไทย) ใช้จุดที่ 1 เพียงจุดเดียว' },
+        { char: 'c', spec: '14', cat: 'ภาษาอังกฤษ (Grade 1)', choices: ['b', 'c', 'd', 'f'], explain: 'c ใช้จุด 1-4 (แถวบนสุดซ้ายและขวา)' }
+      ];
+
+      let quizQuestions = [];
+      let quizIdx = 0;
+      let quizScore = 0;
+      let quizFinished = false;
+
+      const quizProgressEl = document.getElementById('quiz-progress');
+      const quizCatEl = document.getElementById('quiz-category-label');
+      const quizScoreEl = document.getElementById('quiz-score');
+      const quizVisualEl = document.getElementById('quiz-cell-visual');
+      const quizPromptEl = document.getElementById('quiz-prompt');
+      const quizOptionsEl = document.getElementById('quiz-options');
+      const quizFeedbackEl = document.getElementById('quiz-feedback');
+      const quizFeedbackText = document.getElementById('quiz-feedback-text');
+      const quizNextBtn = document.getElementById('quiz-next');
+
+      function shuffle(arr) {
+        const copy = arr.slice();
+        for (let i = copy.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [copy[i], copy[j]] = [copy[j], copy[i]];
+        }
+        return copy;
+      }
+
+      function startQuiz() {
+        quizQuestions = shuffle(QUIZ_POOL).slice(0, 5);
+        quizIdx = 0;
+        quizScore = 0;
+        quizFinished = false;
+        quizScoreEl.textContent = 'คะแนน: 0';
+        renderQuizQuestion();
+      }
+
+      function renderQuizQuestion() {
+        const q = quizQuestions[quizIdx];
+        const dots = parseDotSpec(q.spec)[0];
+        quizProgressEl.textContent = `คำถามที่ ${quizIdx + 1} / ${quizQuestions.length}`;
+        quizCatEl.textContent = `หมวด: ${q.cat}`;
+        quizPromptEl.textContent = `แผนผังจุด (${dots.join('-')}) หรือสัญลักษณ์ "${dotsToChar(dots)}" ตรงกับข้อใด?`;
+
+        quizVisualEl.innerHTML = '';
+        const box = document.createElement('div');
+        box.style.display = 'flex';
+        box.style.flexDirection = 'column';
+        box.style.alignItems = 'center';
+        box.style.gap = '0.4rem';
+        const mini = createMiniCellEl(dots);
+        mini.style.transform = 'scale(1.45)';
+        mini.style.margin = '12px';
+        const code = document.createElement('div');
+        code.className = 'ref-dots';
+        code.textContent = `จุด ${dots.join('-')}`;
+        box.appendChild(mini);
+        box.appendChild(code);
+        quizVisualEl.appendChild(box);
+
+        quizFeedbackEl.className = 'quiz-feedback';
+        quizFeedbackText.textContent = '';
+
+        quizOptionsEl.innerHTML = '';
+        shuffle(q.choices).forEach(choice => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'quiz-opt';
+          btn.textContent = choice;
+          btn.addEventListener('click', () => handleQuizAnswer(btn, choice, q));
+          quizOptionsEl.appendChild(btn);
+        });
+      }
+
+      function handleQuizAnswer(clickedBtn, choice, q) {
+        const allBtns = Array.from(quizOptionsEl.querySelectorAll('.quiz-opt'));
+        allBtns.forEach(b => {
+          b.disabled = true;
+          if (b.textContent === q.char) b.classList.add('correct');
+        });
+
+        const isCorrect = choice === q.char;
+        if (isCorrect) {
+          quizScore++;
+          quizScoreEl.textContent = `คะแนน: ${quizScore}`;
+          quizFeedbackEl.className = 'quiz-feedback show ok';
+          quizFeedbackText.textContent = `ถูกต้อง! ${q.explain}`;
+        } else {
+          clickedBtn.classList.add('wrong');
+          quizFeedbackEl.className = 'quiz-feedback show bad';
+          quizFeedbackText.textContent = `ยังไม่ถูก — คำตอบคือ "${q.char}" (${q.explain})`;
+        }
+
+        quizNextBtn.textContent = quizIdx < quizQuestions.length - 1 ? 'ข้อถัดไป →' : 'ดูผลคะแนน';
+      }
+
+      quizNextBtn.addEventListener('click', () => {
+        if (quizFinished) {
+          startQuiz();
+          return;
+        }
+        if (quizIdx < quizQuestions.length - 1) {
+          quizIdx++;
+          renderQuizQuestion();
+        } else {
+          quizFinished = true;
+          quizProgressEl.textContent = 'เสร็จสิ้นแบบทดสอบ!';
+          quizPromptEl.textContent = `คุณทำได้ ${quizScore} จาก ${quizQuestions.length} คะแนน (${Math.round((quizScore / quizQuestions.length) * 100)}%)`;
+          quizVisualEl.innerHTML = `<div style="font-size:2.8rem;color:var(--primary);">${quizScore >= 4 ? '🏆' : '👏'}</div>`;
+          quizOptionsEl.innerHTML = '';
+          quizFeedbackEl.className = 'quiz-feedback show ok';
+          quizFeedbackText.textContent = 'กด "เล่นอีกครั้ง" หรือ "เริ่มชุดใหม่" เพื่อสุ่มคำถามฝึกฝนเพิ่มเติมได้ทันที';
+          quizNextBtn.textContent = 'เล่นอีกครั้ง';
+        }
+      });
+
+      document.getElementById('quiz-restart').addEventListener('click', startQuiz);
+      startQuiz();
+
+      // ============================================================
+      // 8. ACCESSIBILITY TOOLBAR (Font Size & High Contrast)
+      // ============================================================
+      let fontScale = 1;
+      document.getElementById('btn-font-up').addEventListener('click', () => {
+        fontScale = Math.min(1.25, +(fontScale + 0.08).toFixed(2));
+        document.documentElement.style.setProperty('--font-scale', fontScale);
+      });
+      document.getElementById('btn-font-down').addEventListener('click', () => {
+        fontScale = Math.max(0.88, +(fontScale - 0.08).toFixed(2));
+        document.documentElement.style.setProperty('--font-scale', fontScale);
+      });
+
+      const contrastBtn = document.getElementById('btn-contrast');
+      contrastBtn.addEventListener('click', () => {
+        const active = document.documentElement.classList.toggle('high-contrast');
+        contrastBtn.setAttribute('aria-pressed', String(active));
+      });
+    })();
+  </script>
+</body>
+</html>
